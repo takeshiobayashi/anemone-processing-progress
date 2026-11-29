@@ -20,7 +20,13 @@ const countFields = new Set(["delivered_samples","delivered_controls","processed
 function lookup(mapping,key){return Object.prototype.hasOwnProperty.call(mapping,key)?mapping[key]:String(key);}
 const columns = {
  runs:[["run_id","Run"],["sample_sets","Sets"],["processing_state","State"],["db_registration","DB"],["scientific_release","Release"]],
- sample_sets:[["run_id","Run"],["sample_set","Set"],["group_codes","Groups"],["delivered_samples","Samp."],["delivered_controls","Ctrl."],["processing_state","State"],["flags","Notes"]],
+ sample_sets:[
+  ["run_id","Run"],["sample_set","Set"],["sample_results","Sample results"],["control_results","Control results"],
+  ["processing_state","State"],
+  ["indexed_samples","S.idx"],["files_demux_samples","S.dmx"],["files_filtered_samples","S.filt"],
+  ["indexed_controls","C.idx"],["files_demux_controls","C.dmx"],["files_filtered_controls","C.filt"],
+  ["group_codes","Groups"],["flags","Notes"]
+ ],
  localities:[["run_id","Run"],["sample_set","Set"],["delivery_id","Delivery"],["marker","Marker"],["group_codes","Groups"],["delivered_samples","Samp."],["processed_samples","Done"],["missing_samples","Miss."],["processing_state","State"],["missing_name_codes","No code"]],
  deliveries:[["run_id","Run"],["sample_set","Set"],["delivery_id","Delivery"],["marker","Marker"],["delivered_samples","Samp."],["processed_samples","Done"],["missing_samples","Miss."],["delivered_controls","Ctrl."],["processed_controls","C.done"],["missing_controls","C.miss"],["processing_state","State"]]
 };
@@ -28,6 +34,13 @@ const columnMeanings = {run_id:"Sequencing-run ID",sample_sets:"Associated sampl
 const setInventory = Array.isArray(data.sample_set_file_observations);
 const setKey = value => JSON.stringify([value.run_id,value.sample_set]);
 const indexedSets = new Map((data.sample_set_file_observations || []).map(row => [setKey(row),row]));
+const deliveriesBySet = new Map();
+for (const delivery of data.deliveries) {
+ const key = setKey(delivery);
+ if (!deliveriesBySet.has(key)) deliveriesBySet.set(key, []);
+ deliveriesBySet.get(key).push(delivery);
+}
+const finalizedStates = new Set(["complete", "partial", "failed"]);
 const runInventory = Array.isArray(data.run_file_observations);
 const runFileRecords = new Map((data.run_file_observations || []).map(row => [row.run_id, row]));
 const fileTimes = [...(data.file_observations || []), ...(data.run_file_observations || [])].map(row => row.checked_at);
@@ -38,21 +51,42 @@ if (setInventory) {
  countFields.add("breakdown_samples");
  columnMeanings.breakdown_samples = "Sample libraries represented in the sampling-site breakdown";
  columnMeanings.result_checked_at = "Separate verification time for the finalized result roster";
- columns.sample_sets = columns.sample_sets.map(([field,label]) => {
-  if (field === "delivered_samples") return ["indexed_samples","Idx. S"];
-  if (field === "delivered_controls") return ["indexed_controls","Idx. C"];
-  return [field,label];
- });
- for (const [field, kind] of [["indexed_samples","sample"],["indexed_controls","control"]]) {
-  countFields.add(field);
-  columnMeanings[field] = "Indexed " + kind + " libraries in the complete sample set (MiFish)";
- }
 }
 const fileColumns = [["files_demux_samples","S.dmx"],["files_filtered_samples","S.filt"],["files_demux_controls","C.dmx"],["files_filtered_controls","C.filt"]];
-if(data.file_observations || runInventory){for(const view of Object.keys(columns)){columns[view].push(...fileColumns.filter(([key])=>view!=="localities"||!key.endsWith("controls")));}for(const [key] of fileColumns){countFields.add(key);columnMeanings[key]=(key.endsWith("controls")?"Control":"Sample")+" libraries with files present at nonzero byte size: "+(key.includes("demux")?"forward and reverse demultiplexed files":"filtered files")+"; verified MiFish run, sample-set or delivery scope, fixed filenames; 0 means none found there";}}
+if(data.file_observations || runInventory){for(const view of ["runs","localities","deliveries"]){columns[view].push(...fileColumns.filter(([key])=>view!=="localities"||!key.endsWith("controls")));}}
+for(const [key] of fileColumns){countFields.add(key);columnMeanings[key]=(key.endsWith("controls")?"Control":"Sample")+" libraries with files present at nonzero byte size: "+(key.includes("demux")?"forward and reverse demultiplexed files":"filtered files")+"; verified MiFish run, sample-set or delivery scope, fixed filenames; 0 means none found there";}
+for (const role of ["samples","controls"]) {
+ const indexField = "indexed_" + role;
+ const resultField = role === "samples" ? "sample_results" : "control_results";
+ countFields.add(indexField);
+ countFields.add(resultField);
+ columnMeanings[indexField] = "Libraries indexed as " + role + " in the complete MiFish set";
+ columnMeanings[resultField] = "Verified final results / expected " + role + " in the MiFish scope shown in State";
+}
+function setResults(row, inventory, role) {
+ const done = "processed_" + role;
+ const missing = "missing_" + role;
+ if (row.processing_state === "whole_set_complete" || row.processing_state === "whole_set_missing") {
+  return row[done] + " / " + (row[done] + row[missing]);
+ }
+ if (row.processing_state === "selected_complete" || row.processing_state === "selected_missing") {
+  const checked = (deliveriesBySet.get(setKey(row)) || [])
+   .filter(d => d.marker === "MiFish" && finalizedStates.has(d.processing_state));
+  if (!checked.length) return null;
+  const have = checked.reduce((sum, d) => sum + d[done], 0);
+  const expected = checked.reduce((sum, d) => sum + d["delivered_" + role], 0);
+  return have + " / " + expected;
+ }
+ return inventory ? "? / " + inventory["indexed_" + role] : null;
+}
 function viewRow(view,original,number){
  const row={...original};
  if(view==="localities"&&row.verified_site_group)row.group_codes=[row.verified_site_group];
+ if (view === "sample_sets") {
+  const inventory = indexedSets.get(setKey(row));
+  row.sample_results = setResults(row, inventory, "samples");
+  row.control_results = setResults(row, inventory, "controls");
+ }
  if (view === "sample_sets" && setInventory) {
   const inventory = indexedSets.get(setKey(row));
   for (const field of ["indexed_samples","indexed_controls", ...fileColumns.map(([key])=>key)])
@@ -70,7 +104,7 @@ function viewRow(view,original,number){
  for(const [field] of fileColumns){const stage=field.includes("demux")?"demux":"filtered",controls=field.endsWith("controls");if(view==="localities"){const matches=observed.flatMap(r=>r.locality_counts).filter(r=>r.row_number===number);row[field]=matches.length&&!controls?matches.reduce((n,r)=>n+r[stage],0):null;}else row[field]=observed.length?observed.reduce((n,r)=>n+r[controls?"control_files":"sample_files"][stage],0):null;}
  return row;
 }
-const names = {runs:"Runs",sample_sets:"Sample sets",localities:"Sample breakdown (matched deliveries)",deliveries:"Deliveries and controls (matched deliveries)"};
+const names = {runs:"Runs",sample_sets:"Sample sets",localities:"Sample breakdown (matched deliveries)"};
 const downloads = {runs:"runs.csv",sample_sets:"sample_sets.csv",localities:"localities.csv"};
 let current = "runs";
 function node(tag,text){const el=document.createElement(tag);el.textContent=text;return el;}
@@ -86,20 +120,94 @@ const codes=[...new Set([...data.sample_sets.flatMap(row=>row.group_codes),...da
 for(const code of codes){const o=node("option",code);o.value=code;document.getElementById("group").append(o);}
 document.getElementById("issue-count").textContent="("+data.issues.length+")";
 for(const issue of data.issues)document.getElementById("issues").append(node("li",issue.run_id+" / "+issue.sample_set+": "+lookup(flags,issue.kind)));
+function headings(fields) {
+ const tr = document.createElement("tr");
+ for (const [key,label] of fields) {
+  const th = node("th",label);
+  th.scope = "col";
+  th.title = Object.prototype.hasOwnProperty.call(columnMeanings,key) ? columnMeanings[key] : label;
+  tr.append(th);
+ }
+ return tr;
+}
+function cells(row, fields) {
+ const tr = document.createElement("tr");
+ for (const [key] of fields) {
+  const value = row[key];
+  const td = node("td",display(key,value));
+  if (stateFields.has(key)) {
+   td.classList.add("state",value||"unverified");
+   td.title = Object.prototype.hasOwnProperty.call(stateMeanings,value) ? stateMeanings[value] : "Not verified";
+  }
+  if (countFields.has(key)||key==="missing_name_codes") {
+   td.classList.add("numeric");
+   if (value===null||value===undefined) td.title = "Count unknown; not zero";
+  }
+  if (value===null||value===undefined||value===""||value==="unverified") td.classList.add("unknown");
+  if (key==="flags") td.classList.add("notes");
+  if (key==="group_codes"||key==="sample_sets") td.classList.add("codes");
+  tr.append(td);
+ }
+ return tr;
+}
+function addDeliveryDetails(body, row, tr, index) {
+ const deliveries = deliveriesBySet.get(setKey(row));
+ if (!deliveries) return;
+ const detailId = "set-deliveries-" + index;
+ const toggle = node("button",row.sample_set);
+ toggle.type = "button";
+ toggle.classList.add("set-details-toggle");
+ toggle.setAttribute("aria-label","Delivery and control details for " + row.run_id + " / " + row.sample_set);
+ toggle.setAttribute("aria-expanded","false");
+ toggle.setAttribute("aria-controls",detailId);
+ const setCell = tr.children[1];
+ setCell.textContent = "";
+ setCell.append(toggle);
+
+ const detail = document.createElement("tr");
+ detail.id = detailId;
+ detail.hidden = true;
+ detail.classList.add("delivery-detail");
+ const content = document.createElement("td");
+ content.colSpan = columns.sample_sets.length;
+ detail.append(content);
+ body.append(detail);
+ toggle.addEventListener("click",() => {
+  if (!content.firstChild) {
+   const table = document.createElement("table");
+   table.append(node("caption","Deliveries and controls for " + row.sample_set));
+   const fields = columns.deliveries.slice(2);
+   const head = document.createElement("thead");
+   head.append(headings(fields));
+   const entries = document.createElement("tbody");
+   for (const delivery of deliveries) entries.append(cells(viewRow("deliveries",delivery),fields));
+   table.append(head,entries);
+   content.append(table);
+  }
+  detail.hidden = !detail.hidden;
+  toggle.setAttribute("aria-expanded",String(!detail.hidden));
+ });
+}
 function render(){
  const run=document.getElementById("run").value,group=document.getElementById("group").value,query=document.getElementById("search").value.trim().toLowerCase();
  const rows=data[current].map((row,index)=>viewRow(current,row,index+1)).filter(r=>{
   const groups=r.group_codes||data.localities.filter(x=>x.run_id===r.run_id&&x.delivery_id===r.delivery_id&&x.marker===r.marker).flatMap(siteGroups);
-  const searchable=columns[current].map(([key])=>display(key,r[key])).join(" ")+" "+Object.values(r).join(" ");
+  const deliveries = current==="sample_sets" ? (deliveriesBySet.get(setKey(r)) || []).map(d=>d.delivery_id).join(" ") : "";
+  const searchable=columns[current].map(([key])=>display(key,r[key])).join(" ")+" "+Object.values(r).join(" ")+" "+deliveries;
   return (!run||r.run_id===run)&&(!group||groups.includes(group))&&(!query||searchable.toLowerCase().includes(query));
  });
- const head=document.getElementById("table-head"),body=document.getElementById("table-body");head.replaceChildren();body.replaceChildren();const tr=document.createElement("tr");
- for(const [key,label] of columns[current]){const th=node("th",label);th.scope="col";th.title=Object.prototype.hasOwnProperty.call(columnMeanings,key)?columnMeanings[key]:label;tr.append(th);}head.append(tr);
- for(const row of rows){const tr=document.createElement("tr");for(const [key] of columns[current]){const value=row[key],td=node("td",display(key,value));if(stateFields.has(key)){td.classList.add("state",value||"unverified");td.title=Object.prototype.hasOwnProperty.call(stateMeanings,value)?stateMeanings[value]:"Not verified";}if(countFields.has(key)||key==="missing_name_codes"){td.classList.add("numeric");if(value===null||value===undefined)td.title="Count unknown; not zero";}if(value===null||value===undefined||value===""||value==="unverified")td.classList.add("unknown");if(key==="flags")td.classList.add("notes");if(key==="group_codes"||key==="sample_sets")td.classList.add("codes");tr.append(td);}body.append(tr);}
+ const head=document.getElementById("table-head"),body=document.getElementById("table-body");
+ head.replaceChildren(headings(columns[current]));
+ body.replaceChildren();
+ rows.forEach((row,index)=>{
+  const tr = cells(row,columns[current]);
+  body.append(tr);
+  if (current==="sample_sets") addDeliveryDetails(body,row,tr,index);
+ });
  document.getElementById("view-title").textContent=names[current];document.getElementById("row-count").textContent=rows.length+" of "+data[current].length+" rows";
  document.getElementById("download").href=downloads[current]||"progress.json";
- document.getElementById("download").textContent=current==="deliveries"?"Download JSON including controls":"Download CSV";
  document.getElementById("empty").hidden=rows.length!==0;
+ document.getElementById("sample-set-help").hidden=current!=="sample_sets";
  document.querySelectorAll("[data-view]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.view===current)));
 }
 document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>{current=b.dataset.view;render();}));

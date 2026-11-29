@@ -104,7 +104,7 @@ function viewRow(view,original,number){
  for(const [field] of fileColumns){const stage=field.includes("demux")?"demux":"filtered",controls=field.endsWith("controls");if(view==="localities"){const matches=observed.flatMap(r=>r.locality_counts).filter(r=>r.row_number===number);row[field]=matches.length&&!controls?matches.reduce((n,r)=>n+r[stage],0):null;}else row[field]=observed.length?observed.reduce((n,r)=>n+r[controls?"control_files":"sample_files"][stage],0):null;}
  return row;
 }
-const names = {runs:"Runs",sample_sets:"Sample sets",localities:"Sample breakdown (matched deliveries)"};
+const names = {runs:"Runs",sample_sets:"Sample sets",localities:"Samples by site group"};
 const downloads = {runs:"runs.csv",sample_sets:"sample_sets.csv",localities:"localities.csv"};
 let current = "runs";
 function node(tag,text){const el=document.createElement(tag);el.textContent=text;return el;}

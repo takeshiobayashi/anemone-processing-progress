@@ -41,9 +41,14 @@ tbody tr:hover td:first-child { background: #edf4f4; }
 }
 .set-details-toggle::after { content: " ▸"; display: inline-block; }
 .set-details-toggle[aria-expanded="true"]::after { transform: rotate(90deg); }
-.delivery-detail > td { position: static; padding-left: 24px; }
-.delivery-detail caption { text-align: left; margin-bottom: 6px; }
-.delivery-detail th, .delivery-detail td:first-child { position: static; }
+.sample-set-detail > td, .delivery-detail > td {
+  position: static;
+  padding-left: 24px;
+  white-space: normal;
+  font-weight: normal;
+}
+.sample-set-detail caption, .delivery-detail caption { text-align: left; margin-bottom: 6px; }
+.sample-set-detail th, .sample-set-detail td:first-child, .delivery-detail th, .delivery-detail td:first-child { position: static; }
 @media (max-width: 600px) {
   header { padding: 16px; }
   th, td { padding: 8px 10px; }

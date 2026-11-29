@@ -34,6 +34,11 @@ const columnMeanings = {run_id:"Sequencing-run ID",sample_sets:"Associated sampl
 const setInventory = Array.isArray(data.sample_set_file_observations);
 const setKey = value => JSON.stringify([value.run_id,value.sample_set]);
 const indexedSets = new Map((data.sample_set_file_observations || []).map(row => [setKey(row),row]));
+const setsByRun = new Map();
+for (const sampleSet of data.sample_sets) {
+ if (!setsByRun.has(sampleSet.run_id)) setsByRun.set(sampleSet.run_id, []);
+ setsByRun.get(sampleSet.run_id).push(sampleSet);
+}
 const deliveriesBySet = new Map();
 for (const delivery of data.deliveries) {
  const key = setKey(delivery);
@@ -104,8 +109,8 @@ function viewRow(view,original,number){
  for(const [field] of fileColumns){const stage=field.includes("demux")?"demux":"filtered",controls=field.endsWith("controls");if(view==="localities"){const matches=observed.flatMap(r=>r.locality_counts).filter(r=>r.row_number===number);row[field]=matches.length&&!controls?matches.reduce((n,r)=>n+r[stage],0):null;}else row[field]=observed.length?observed.reduce((n,r)=>n+r[controls?"control_files":"sample_files"][stage],0):null;}
  return row;
 }
-const names = {runs:"Runs",sample_sets:"Sample sets",localities:"Samples by site group"};
-const downloads = {runs:"runs.csv",sample_sets:"sample_sets.csv",localities:"localities.csv"};
+const names = {runs:"Runs",localities:"Samples by site group"};
+const downloads = {runs:"runs.csv",localities:"localities.csv"};
 let current = "runs";
 function node(tag,text){const el=document.createElement(tag);el.textContent=text;return el;}
 function display(key,value){if(value===null || value===undefined || value==="")return stateFields.has(key)?"NV":(countFields.has(key)?"?":"—");if(Array.isArray(value))return value.length?value.map(x=>key==="flags"?lookup(flags,x):x).join(" / "):"—";return stateFields.has(key)?lookup(labels,value):String(value);}
@@ -160,7 +165,7 @@ function addDeliveryDetails(body, row, tr, index) {
  toggle.setAttribute("aria-label","Delivery and control details for " + row.run_id + " / " + row.sample_set);
  toggle.setAttribute("aria-expanded","false");
  toggle.setAttribute("aria-controls",detailId);
- const setCell = tr.children[1];
+ const setCell = tr.children[columns.sample_sets.findIndex(([key])=>key==="sample_set")];
  setCell.textContent = "";
  setCell.append(toggle);
 
@@ -175,7 +180,7 @@ function addDeliveryDetails(body, row, tr, index) {
  toggle.addEventListener("click",() => {
   if (!content.firstChild) {
    const table = document.createElement("table");
-   table.append(node("caption","Deliveries and controls for " + row.sample_set));
+   table.append(node("caption","Deliveries and controls for " + row.run_id + " / " + row.sample_set));
    const fields = columns.deliveries.slice(2);
    const head = document.createElement("thead");
    head.append(headings(fields));
@@ -188,11 +193,56 @@ function addDeliveryDetails(body, row, tr, index) {
   toggle.setAttribute("aria-expanded",String(!detail.hidden));
  });
 }
+function addSampleSetDetails(body, run, tr, index) {
+ const sampleSets = setsByRun.get(run.run_id);
+ if (!sampleSets) return;
+ const detailId = "run-sample-sets-" + index;
+ const listCell = tr.children[columns.runs.findIndex(([key])=>key==="sample_sets")];
+ const label = run.sample_sets.length ? display("sample_sets",run.sample_sets) : "Sample sets";
+ const toggle = node("button",label);
+ toggle.type = "button";
+ toggle.classList.add("set-details-toggle");
+ toggle.setAttribute("aria-label",label + " — sample sets for " + run.run_id);
+ toggle.setAttribute("aria-expanded","false");
+ toggle.setAttribute("aria-controls",detailId);
+ listCell.textContent = "";
+ listCell.append(toggle);
+
+ const detail = document.createElement("tr");
+ detail.id = detailId;
+ detail.hidden = true;
+ detail.classList.add("sample-set-detail");
+ const content = document.createElement("td");
+ content.colSpan = columns.runs.length;
+ detail.append(content);
+ body.append(detail);
+ toggle.addEventListener("click",()=>{
+  if (!content.firstChild) {
+   const table = document.createElement("table");
+   table.append(node("caption","Sample sets for " + run.run_id));
+   const fields = columns.sample_sets;
+   const head = document.createElement("thead");
+   const entries = document.createElement("tbody");
+   head.append(headings(fields));
+   sampleSets.forEach((sampleSet,setIndex)=>{
+    const row = viewRow("sample_sets",sampleSet);
+    const entry = cells(row,fields);
+    entries.append(entry);
+    addDeliveryDetails(entries,row,entry,index + "-" + setIndex);
+   });
+   table.append(head,entries);
+   content.append(table);
+  }
+  detail.hidden = !detail.hidden;
+  toggle.setAttribute("aria-expanded",String(!detail.hidden));
+ });
+}
 function render(){
  const run=document.getElementById("run").value,group=document.getElementById("group").value,query=document.getElementById("search").value.trim().toLowerCase();
  const rows=data[current].map((row,index)=>viewRow(current,row,index+1)).filter(r=>{
   const groups=r.group_codes||data.localities.filter(x=>x.run_id===r.run_id&&x.delivery_id===r.delivery_id&&x.marker===r.marker).flatMap(siteGroups);
-  const deliveries = current==="sample_sets" ? (deliveriesBySet.get(setKey(r)) || []).map(d=>d.delivery_id).join(" ") : "";
+  const deliveries = current==="runs" ? (setsByRun.get(r.run_id) || []).flatMap(s=>
+   [s.sample_set, ...(deliveriesBySet.get(setKey(s)) || []).map(d=>d.delivery_id)]).join(" ") : "";
   const searchable=columns[current].map(([key])=>display(key,r[key])).join(" ")+" "+Object.values(r).join(" ")+" "+deliveries;
   return (!run||r.run_id===run)&&(!group||groups.includes(group))&&(!query||searchable.toLowerCase().includes(query));
  });
@@ -202,12 +252,12 @@ function render(){
  rows.forEach((row,index)=>{
   const tr = cells(row,columns[current]);
   body.append(tr);
-  if (current==="sample_sets") addDeliveryDetails(body,row,tr,index);
+  if (current==="runs") addSampleSetDetails(body,row,tr,index);
  });
  document.getElementById("view-title").textContent=names[current];document.getElementById("row-count").textContent=rows.length+" of "+data[current].length+" rows";
  document.getElementById("download").href=downloads[current]||"progress.json";
  document.getElementById("empty").hidden=rows.length!==0;
- document.getElementById("sample-set-help").hidden=current!=="sample_sets";
+ document.getElementById("run-set-help").hidden=current!=="runs";
  document.querySelectorAll("[data-view]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.view===current)));
 }
 document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>{current=b.dataset.view;render();}));

@@ -54,3 +54,15 @@ tbody tr:hover td:first-child { background: #edf4f4; }
   th, td { padding: 8px 10px; }
   .table-wrap { max-height: 65vh; }
 }
+
+th.state-column, td.state-column { text-align: center; }
+.sort-heading {
+  color: inherit;
+  font: inherit;
+  font-weight: inherit;
+  border: 0;
+  background: transparent;
+  padding: 3px 0;
+}
+.sort-heading:hover { text-decoration: underline; }
+.sort-indicator { margin-inline-start: .35em; font-size: .85em; }

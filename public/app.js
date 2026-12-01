@@ -111,7 +111,7 @@ function viewRow(view,original,number){
 }
 const names = {runs:"Runs",localities:"Samples by site group"};
 const downloads = {runs:"runs.csv",localities:"localities.csv"};
-let current = "runs";
+let current = "localities";
 function node(tag,text){const el=document.createElement(tag);el.textContent=text;return el;}
 function display(key,value){if(value===null || value===undefined || value==="")return stateFields.has(key)?"NV":(countFields.has(key)?"?":"—");if(Array.isArray(value))return value.length?value.map(x=>key==="flags"?lookup(flags,x):x).join(" / "):"—";return stateFields.has(key)?lookup(labels,value):String(value);}
 function time(value){return new Date(value).toLocaleString("en-GB",{timeZone:"Asia/Tokyo",year:"numeric",month:"short",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false})+" JST";}
@@ -123,23 +123,86 @@ for(const run of data.runs){const o=node("option",run.run_id);o.value=run.run_id
 const siteGroups = row => row.verified_site_group ? [row.verified_site_group] : row.group_codes;
 const codes=[...new Set([...data.sample_sets.flatMap(row=>row.group_codes),...data.localities.flatMap(siteGroups)])].sort();
 for(const code of codes){const o=node("option",code);o.value=code;document.getElementById("group").append(o);}
+const linkedGroup = globalThis.location && new URLSearchParams(globalThis.location.search).get("group");
+if (linkedGroup && codes.includes(linkedGroup)) {
+ document.getElementById("group").value = linkedGroup;
+}
 document.getElementById("issue-count").textContent="("+data.issues.length+")";
 for(const issue of data.issues)document.getElementById("issues").append(node("li",issue.run_id+" / "+issue.sample_set+": "+lookup(flags,issue.kind)));
-function headings(fields) {
- const tr = document.createElement("tr");
- for (const [key,label] of fields) {
-  const th = node("th",label);
-  th.scope = "col";
-  th.title = Object.prototype.hasOwnProperty.call(columnMeanings,key) ? columnMeanings[key] : label;
-  tr.append(th);
+const collator = new Intl.Collator("en", {numeric: true, sensitivity: "base"});
+const mainSort = {runs: {}, localities: {}};
+
+function sortValue(row, key) {
+ const value = row[key];
+ if (value == null || value === "" || (Array.isArray(value) && !value.length)) return null;
+ if (key === "result_checked_at") return Date.parse(value);
+ if (key === "sample_results" || key === "control_results") {
+  if (value.startsWith("?")) return null;
  }
- return tr;
+ return typeof value === "number" ? value : display(key, value);
+}
+
+function fillTable(head, body, fields, rows, sort, makeDetail) {
+ const groups = rows.map((row, index) => {
+  const entry = cells(row, fields);
+  const detail = makeDetail && makeDetail(row, entry, index);
+  return {row, elements: detail ? [entry, detail] : [entry]};
+ });
+ const header = document.createElement("tr");
+ const controls = [];
+ function applyOrder() {
+  for (const {key, th, arrow} of controls) {
+   if (key === sort.key) {
+    th.setAttribute("aria-sort", sort.descending ? "descending" : "ascending");
+    arrow.textContent = sort.descending ? "▼" : "▲";
+   } else {
+    th.removeAttribute("aria-sort");
+    arrow.textContent = "↕";
+   }
+  }
+  const ordered = groups.slice();
+  if (sort.key) {
+   ordered.sort((a, b) => {
+    const left = sortValue(a.row, sort.key), right = sortValue(b.row, sort.key);
+    if (left === null || right === null) return Number(left === null) - Number(right === null);
+    const comparison = typeof left === "number" && typeof right === "number"
+     ? left - right : collator.compare(left, right);
+    return sort.descending ? -comparison : comparison;
+   });
+  }
+  body.replaceChildren(...ordered.flatMap(group => group.elements));
+ }
+ for (const [key, label] of fields) {
+  const th = document.createElement("th");
+  th.scope = "col";
+  th.title = columnMeanings[key] || label;
+  if (key === "processing_state") th.classList.add("state-column");
+  const button = node("button", label);
+  button.type = "button";
+  button.classList.add("sort-heading");
+  button.setAttribute("aria-label", "Sort by " + label);
+  const arrow = node("span", "");
+  arrow.classList.add("sort-indicator");
+  arrow.setAttribute("aria-hidden", "true");
+  button.append(arrow);
+  button.addEventListener("click", () => {
+   sort.descending = sort.key === key && !sort.descending;
+   sort.key = key;
+   applyOrder();
+  });
+  th.append(button);
+  header.append(th);
+  controls.push({key, th, arrow});
+ }
+ head.replaceChildren(header);
+ applyOrder();
 }
 function cells(row, fields) {
  const tr = document.createElement("tr");
  for (const [key] of fields) {
   const value = row[key];
   const td = node("td",display(key,value));
+  if (key === "processing_state") td.classList.add("state-column");
   if (stateFields.has(key)) {
    td.classList.add("state",value||"unverified");
    td.title = Object.prototype.hasOwnProperty.call(stateMeanings,value) ? stateMeanings[value] : "Not verified";
@@ -155,7 +218,7 @@ function cells(row, fields) {
  }
  return tr;
 }
-function addDeliveryDetails(body, row, tr, index) {
+function addDeliveryDetails(row, tr, index) {
  const deliveries = deliveriesBySet.get(setKey(row));
  if (!deliveries) return;
  const detailId = "set-deliveries-" + index;
@@ -176,24 +239,23 @@ function addDeliveryDetails(body, row, tr, index) {
  const content = document.createElement("td");
  content.colSpan = columns.sample_sets.length;
  detail.append(content);
- body.append(detail);
  toggle.addEventListener("click",() => {
   if (!content.firstChild) {
    const table = document.createElement("table");
    table.append(node("caption","Deliveries and controls for " + row.run_id + " / " + row.sample_set));
    const fields = columns.deliveries.slice(2);
    const head = document.createElement("thead");
-   head.append(headings(fields));
    const entries = document.createElement("tbody");
-   for (const delivery of deliveries) entries.append(cells(viewRow("deliveries",delivery),fields));
+   fillTable(head, entries, fields, deliveries.map(delivery => viewRow("deliveries", delivery)), {});
    table.append(head,entries);
    content.append(table);
   }
   detail.hidden = !detail.hidden;
   toggle.setAttribute("aria-expanded",String(!detail.hidden));
  });
+ return detail;
 }
-function addSampleSetDetails(body, run, tr, index) {
+function addSampleSetDetails(run, tr, index) {
  const sampleSets = setsByRun.get(run.run_id);
  if (!sampleSets) return;
  const detailId = "run-sample-sets-" + index;
@@ -215,7 +277,6 @@ function addSampleSetDetails(body, run, tr, index) {
  const content = document.createElement("td");
  content.colSpan = columns.runs.length;
  detail.append(content);
- body.append(detail);
  toggle.addEventListener("click",()=>{
   if (!content.firstChild) {
    const table = document.createElement("table");
@@ -223,19 +284,16 @@ function addSampleSetDetails(body, run, tr, index) {
    const fields = columns.sample_sets;
    const head = document.createElement("thead");
    const entries = document.createElement("tbody");
-   head.append(headings(fields));
-   sampleSets.forEach((sampleSet,setIndex)=>{
-    const row = viewRow("sample_sets",sampleSet);
-    const entry = cells(row,fields);
-    entries.append(entry);
-    addDeliveryDetails(entries,row,entry,index + "-" + setIndex);
-   });
+   const rows = sampleSets.map(sampleSet => viewRow("sample_sets", sampleSet));
+   fillTable(head, entries, fields, rows, {}, (row, entry, setIndex) =>
+    addDeliveryDetails(row, entry, index + "-" + setIndex));
    table.append(head,entries);
    content.append(table);
   }
   detail.hidden = !detail.hidden;
   toggle.setAttribute("aria-expanded",String(!detail.hidden));
  });
+ return detail;
 }
 function render(){
  const run=document.getElementById("run").value,group=document.getElementById("group").value,query=document.getElementById("search").value.trim().toLowerCase();
@@ -247,13 +305,8 @@ function render(){
   return (!run||r.run_id===run)&&(!group||groups.includes(group))&&(!query||searchable.toLowerCase().includes(query));
  });
  const head=document.getElementById("table-head"),body=document.getElementById("table-body");
- head.replaceChildren(headings(columns[current]));
- body.replaceChildren();
- rows.forEach((row,index)=>{
-  const tr = cells(row,columns[current]);
-  body.append(tr);
-  if (current==="runs") addSampleSetDetails(body,row,tr,index);
- });
+ fillTable(head, body, columns[current], rows, mainSort[current],
+  current === "runs" ? addSampleSetDetails : null);
  document.getElementById("view-title").textContent=names[current];document.getElementById("row-count").textContent=rows.length+" of "+data[current].length+" rows";
  document.getElementById("download").href=downloads[current]||"progress.json";
  document.getElementById("empty").hidden=rows.length!==0;

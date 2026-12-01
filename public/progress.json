@@ -1,10 +1,10 @@
 {
   "schema_version": 6,
-  "data_version": "8b283ce0d190ee6e",
-  "generated_at": "2026-11-29T07:08:51.820Z",
+  "data_version": "955ac2c691928443",
+  "generated_at": "2026-12-01T01:26:00.322Z",
   "data_cutoff": "2026-11-27T12:25:53.035Z",
   "automation_state": "offline_candidate",
-  "code_version": "31d01ba371dccff8",
+  "code_version": "8790f932e833ac95",
   "runs": [
     {
       "run_id": "2026-run-09",

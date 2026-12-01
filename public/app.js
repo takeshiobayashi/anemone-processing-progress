@@ -2,7 +2,7 @@
 const data = JSON.parse(document.getElementById("progress-data").textContent);
 const fields = [
  ["run_id", "Run", "Sequencing run"],
- ["sample_set", "Set", "Sample set in this run"],
+ ["sample_set", "Kazusa ID", "Sample set identifier used by the Kazusa DNA Research Institute"],
  ["group", "Site group", "All sites is the set summary. A site group is part of that summary."],
  ["marker", "Marker", "Assay marker"],
  ["listed", "S.listed", "All sites: ordinary libraries matched between the sample information and sequencing index. Site group: ordinary libraries assigned to that group."],

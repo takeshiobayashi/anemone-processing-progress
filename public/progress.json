@@ -1,10 +1,10 @@
 {
-  "schema_version": 13,
-  "data_version": "c3217149f8945722",
-  "generated_at": "2026-12-01T12:07:51.274Z",
+  "schema_version": 14,
+  "data_version": "12fc850019f5c074",
+  "generated_at": "2026-12-01T12:30:44.228Z",
   "data_cutoff": "2026-11-27T12:25:53.035Z",
   "automation_state": "offline_candidate",
-  "code_version": "ba83903326123a88",
+  "code_version": "cd4c81888d8fead3",
   "runs": [
     {
       "run_id": "2026-run-09",
@@ -13333,6 +13333,401 @@
       "sample_set": "DK25907",
       "marker": "MiFish",
       "date": "2026-07-09"
+    }
+  ],
+  "marker_results": [
+    {
+      "run_id": "2025-run-04",
+      "sample_set": "CR25008",
+      "marker": "Amph16S",
+      "date": "2026-10-03",
+      "sites": [
+        {
+          "group": null,
+          "listed_samples": 1,
+          "files_demux_samples": 1,
+          "files_filtered_samples": 1,
+          "listed_controls": 0,
+          "files_demux_controls": 0,
+          "files_filtered_controls": 0
+        },
+        {
+          "group": "STE",
+          "listed_samples": 3,
+          "files_demux_samples": 3,
+          "files_filtered_samples": 3,
+          "listed_controls": 0,
+          "files_demux_controls": 0,
+          "files_filtered_controls": 0
+        }
+      ],
+      "listed_samples": 4,
+      "files_demux_samples": 4,
+      "files_filtered_samples": 4,
+      "listed_controls": 4,
+      "files_demux_controls": 3,
+      "files_filtered_controls": 0
+    },
+    {
+      "run_id": "2025-run-04",
+      "sample_set": "DK25902",
+      "marker": "Amph16S",
+      "date": "2026-10-03",
+      "sites": [
+        {
+          "group": "KHK",
+          "listed_samples": 1,
+          "files_demux_samples": 1,
+          "files_filtered_samples": 1,
+          "listed_controls": 0,
+          "files_demux_controls": 0,
+          "files_filtered_controls": 0
+        },
+        {
+          "group": "THD",
+          "listed_samples": 9,
+          "files_demux_samples": 9,
+          "files_filtered_samples": 9,
+          "listed_controls": 0,
+          "files_demux_controls": 0,
+          "files_filtered_controls": 0
+        }
+      ],
+      "listed_samples": 10,
+      "files_demux_samples": 10,
+      "files_filtered_samples": 10,
+      "listed_controls": 5,
+      "files_demux_controls": 4,
+      "files_filtered_controls": 2
+    },
+    {
+      "run_id": "2025-run-04",
+      "sample_set": "CR25008",
+      "marker": "MtInsects16S",
+      "date": "2026-10-03",
+      "sites": [
+        {
+          "group": null,
+          "listed_samples": 1,
+          "files_demux_samples": 1,
+          "files_filtered_samples": 1,
+          "listed_controls": 0,
+          "files_demux_controls": 0,
+          "files_filtered_controls": 0
+        },
+        {
+          "group": "STE",
+          "listed_samples": 3,
+          "files_demux_samples": 3,
+          "files_filtered_samples": 3,
+          "listed_controls": 0,
+          "files_demux_controls": 0,
+          "files_filtered_controls": 0
+        }
+      ],
+      "listed_samples": 4,
+      "files_demux_samples": 4,
+      "files_filtered_samples": 4,
+      "listed_controls": 4,
+      "files_demux_controls": 3,
+      "files_filtered_controls": 0
+    },
+    {
+      "run_id": "2025-run-04",
+      "sample_set": "DK25902",
+      "marker": "MtInsects16S",
+      "date": "2026-10-03",
+      "sites": [
+        {
+          "group": "KHK",
+          "listed_samples": 1,
+          "files_demux_samples": 1,
+          "files_filtered_samples": 1,
+          "listed_controls": 0,
+          "files_demux_controls": 0,
+          "files_filtered_controls": 0
+        },
+        {
+          "group": "THD",
+          "listed_samples": 9,
+          "files_demux_samples": 9,
+          "files_filtered_samples": 9,
+          "listed_controls": 0,
+          "files_demux_controls": 0,
+          "files_filtered_controls": 0
+        }
+      ],
+      "listed_samples": 10,
+      "files_demux_samples": 10,
+      "files_filtered_samples": 10,
+      "listed_controls": 5,
+      "files_demux_controls": 3,
+      "files_filtered_controls": 1
+    },
+    {
+      "run_id": "2025-run-07",
+      "sample_set": "CR25008",
+      "marker": "Amph16S",
+      "date": "2026-09-16",
+      "sites": [
+        {
+          "group": null,
+          "listed_samples": 1,
+          "files_demux_samples": 1,
+          "files_filtered_samples": 1,
+          "listed_controls": 0,
+          "files_demux_controls": 0,
+          "files_filtered_controls": 0
+        },
+        {
+          "group": "NSU",
+          "listed_samples": 1,
+          "files_demux_samples": 1,
+          "files_filtered_samples": 1,
+          "listed_controls": 0,
+          "files_demux_controls": 0,
+          "files_filtered_controls": 0
+        },
+        {
+          "group": "NYI",
+          "listed_samples": 6,
+          "files_demux_samples": 6,
+          "files_filtered_samples": 6,
+          "listed_controls": 0,
+          "files_demux_controls": 0,
+          "files_filtered_controls": 0
+        },
+        {
+          "group": "STE",
+          "listed_samples": 13,
+          "files_demux_samples": 13,
+          "files_filtered_samples": 13,
+          "listed_controls": 0,
+          "files_demux_controls": 0,
+          "files_filtered_controls": 0
+        },
+        {
+          "group": "YSR",
+          "listed_samples": 3,
+          "files_demux_samples": 3,
+          "files_filtered_samples": 3,
+          "listed_controls": 0,
+          "files_demux_controls": 0,
+          "files_filtered_controls": 0
+        }
+      ],
+      "listed_samples": 24,
+      "files_demux_samples": 24,
+      "files_filtered_samples": 24,
+      "listed_controls": 6,
+      "files_demux_controls": 5,
+      "files_filtered_controls": 2
+    },
+    {
+      "run_id": "2025-run-07",
+      "sample_set": "DK25913",
+      "marker": "Amph16S",
+      "date": "2026-09-16",
+      "sites": [
+        {
+          "group": "THD",
+          "listed_samples": 7,
+          "files_demux_samples": 7,
+          "files_filtered_samples": 7,
+          "listed_controls": 0,
+          "files_demux_controls": 0,
+          "files_filtered_controls": 0
+        }
+      ],
+      "listed_samples": 7,
+      "files_demux_samples": 7,
+      "files_filtered_samples": 7,
+      "listed_controls": 3,
+      "files_demux_controls": 2,
+      "files_filtered_controls": 1
+    },
+    {
+      "run_id": "2025-run-07",
+      "sample_set": "DK25919",
+      "marker": "Amph16S",
+      "date": "2026-09-16",
+      "sites": [
+        {
+          "group": null,
+          "listed_samples": 2,
+          "files_demux_samples": 2,
+          "files_filtered_samples": 2,
+          "listed_controls": 0,
+          "files_demux_controls": 0,
+          "files_filtered_controls": 0
+        },
+        {
+          "group": "DOI",
+          "listed_samples": 1,
+          "files_demux_samples": 1,
+          "files_filtered_samples": 1,
+          "listed_controls": 0,
+          "files_demux_controls": 0,
+          "files_filtered_controls": 0
+        }
+      ],
+      "listed_samples": 3,
+      "files_demux_samples": 3,
+      "files_filtered_samples": 3,
+      "listed_controls": 3,
+      "files_demux_controls": 2,
+      "files_filtered_controls": 0
+    },
+    {
+      "run_id": "2025-run-07",
+      "sample_set": "CR25008",
+      "marker": "MtInsects16S",
+      "date": "2026-09-17",
+      "sites": [
+        {
+          "group": null,
+          "listed_samples": 1,
+          "files_demux_samples": 1,
+          "files_filtered_samples": 1,
+          "listed_controls": 0,
+          "files_demux_controls": 0,
+          "files_filtered_controls": 0
+        },
+        {
+          "group": "NSU",
+          "listed_samples": 1,
+          "files_demux_samples": 1,
+          "files_filtered_samples": 1,
+          "listed_controls": 0,
+          "files_demux_controls": 0,
+          "files_filtered_controls": 0
+        },
+        {
+          "group": "NYI",
+          "listed_samples": 6,
+          "files_demux_samples": 6,
+          "files_filtered_samples": 6,
+          "listed_controls": 0,
+          "files_demux_controls": 0,
+          "files_filtered_controls": 0
+        },
+        {
+          "group": "STE",
+          "listed_samples": 13,
+          "files_demux_samples": 13,
+          "files_filtered_samples": 13,
+          "listed_controls": 0,
+          "files_demux_controls": 0,
+          "files_filtered_controls": 0
+        },
+        {
+          "group": "YSR",
+          "listed_samples": 3,
+          "files_demux_samples": 3,
+          "files_filtered_samples": 3,
+          "listed_controls": 0,
+          "files_demux_controls": 0,
+          "files_filtered_controls": 0
+        }
+      ],
+      "listed_samples": 24,
+      "files_demux_samples": 24,
+      "files_filtered_samples": 24,
+      "listed_controls": 6,
+      "files_demux_controls": 4,
+      "files_filtered_controls": 0
+    },
+    {
+      "run_id": "2025-run-07",
+      "sample_set": "DK25913",
+      "marker": "MtInsects16S",
+      "date": "2026-09-17",
+      "sites": [
+        {
+          "group": "THD",
+          "listed_samples": 7,
+          "files_demux_samples": 7,
+          "files_filtered_samples": 7,
+          "listed_controls": 0,
+          "files_demux_controls": 0,
+          "files_filtered_controls": 0
+        }
+      ],
+      "listed_samples": 7,
+      "files_demux_samples": 7,
+      "files_filtered_samples": 7,
+      "listed_controls": 3,
+      "files_demux_controls": 2,
+      "files_filtered_controls": 0
+    },
+    {
+      "run_id": "2025-run-09",
+      "sample_set": "DK25920",
+      "marker": "Amph16S",
+      "date": "2026-08-26",
+      "sites": [
+        {
+          "group": null,
+          "listed_samples": 5,
+          "files_demux_samples": 5,
+          "files_filtered_samples": 5,
+          "listed_controls": 0,
+          "files_demux_controls": 0,
+          "files_filtered_controls": 0
+        }
+      ],
+      "listed_samples": 5,
+      "files_demux_samples": 5,
+      "files_filtered_samples": 5,
+      "listed_controls": 3,
+      "files_demux_controls": 2,
+      "files_filtered_controls": 1
+    },
+    {
+      "run_id": "2025-run-09",
+      "sample_set": "DK25922",
+      "marker": "Amph16S",
+      "date": "2026-08-26",
+      "sites": [
+        {
+          "group": "THD",
+          "listed_samples": 12,
+          "files_demux_samples": 12,
+          "files_filtered_samples": 12,
+          "listed_controls": 1,
+          "files_demux_controls": 1,
+          "files_filtered_controls": 1
+        }
+      ],
+      "listed_samples": 12,
+      "files_demux_samples": 12,
+      "files_filtered_samples": 12,
+      "listed_controls": 6,
+      "files_demux_controls": 6,
+      "files_filtered_controls": 4
+    },
+    {
+      "run_id": "2025-run-09",
+      "sample_set": "DK25922",
+      "marker": "MtInsects16S",
+      "date": "2026-08-26",
+      "sites": [
+        {
+          "group": "THD",
+          "listed_samples": 12,
+          "files_demux_samples": 12,
+          "files_filtered_samples": 12,
+          "listed_controls": 1,
+          "files_demux_controls": 1,
+          "files_filtered_controls": 1
+        }
+      ],
+      "listed_samples": 12,
+      "files_demux_samples": 12,
+      "files_filtered_samples": 12,
+      "listed_controls": 6,
+      "files_demux_controls": 5,
+      "files_filtered_controls": 3
     }
   ],
   "observation_schema_version": 6

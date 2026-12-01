@@ -84,7 +84,18 @@ function makeRows() {
   row.controlFilt = obs.files_filtered_controls;
  }
  const assignedScopes = new Set();
- for (const item of data.site_groups || []) {
+ const markerSites = [];
+ const alternateSets = new Set();
+ for (const result of data.marker_results || []) {
+  const {run_id, sample_set, marker} = result;
+  const row = summary(run_id, sample_set, marker);
+  Object.assign(row, {listed:result.listed_samples, dmx:result.files_demux_samples,
+   filt:result.files_filtered_samples, controlListed:result.listed_controls,
+   controlDmx:result.files_demux_controls, controlFilt:result.files_filtered_controls});
+  alternateSets.add(key(run_id, sample_set));
+  for (const site of result.sites) markerSites.push({run_id, sample_set, marker, ...site});
+ }
+ for (const item of [...(data.site_groups || []), ...markerSites]) {
   assignedScopes.add(key(item.run_id,item.sample_set,item.marker));
   const group = item.group ?? unknownGroup;
   summary(item.run_id, item.sample_set, item.marker);
@@ -116,12 +127,20 @@ function makeRows() {
  const runsWithSets = new Set([...sets.values()].map(item => item.run));
  const receipts = data.runs.filter(run => !runsWithSets.has(run.run_id)).map(run =>
   ({run_id:run.run_id, sample_set:null, group:null, marker:null, listed:null, dmx:null, filt:null}));
+ // An all-zero historical fish roster can be a placeholder for an exclusively different assay.
+ const supported = new Set([...data.deliveries, ...data.localities, ...(data.claident_completion_dates || []),
+  ...sites.values()].map(r => key(r.run_id, r.sample_set, r.marker)));
+ for (const [id, row] of summaries) {
+  if (row.marker === "MiFish" && alternateSets.has(key(row.run_id, row.sample_set)) && !supported.has(id) &&
+      [row.listed, row.dmx, row.filt, row.controlListed, row.controlDmx, row.controlFilt].every(n => n === 0))
+   summaries.delete(id);
+ }
  return [...summaries.values(), ...sites.values(), ...receipts];
 }
 const rows = makeRows();
 const completionDates = new Map();
 const siteDates = new Map();
-for (const item of data.claident_completion_dates || []) {
+for (const item of [...(data.claident_completion_dates || []), ...(data.marker_results || [])]) {
  const scope = key(item.run_id, item.sample_set, item.marker);
  completionDates.set(scope, item.date);
  if (item.site_dates) {

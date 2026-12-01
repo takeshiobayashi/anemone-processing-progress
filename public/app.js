@@ -30,7 +30,7 @@ const columns = {
   ["group_codes","Groups"],["flags","Notes"]
  ],
  localities:[
-  ["group_codes","Groups"],["run_id","Run"],["delivered_samples","Samp."],["processed_samples","Done"],
+  ["group_codes","Groups"],["run_id","Run"],["delivered_samples","Listed"],
   ...(hasFileCounts ? fileColumns.slice(0,2) : []),
   ["sample_set","Set"],["delivery_id","Delivery"],["marker","Marker"],["missing_name_codes","No code"]
  ],
@@ -186,7 +186,9 @@ function fillTable(head, body, fields, rows, sort, makeDetail) {
  for (const [key, label] of fields) {
   const th = document.createElement("th");
   th.scope = "col";
-  th.title = columnMeanings[key] || label;
+  th.title = fields === columns.localities && key === "delivered_samples"
+   ? "Sample libraries listed in the delivery and sampling records for this site and marker. Controls are excluded."
+   : columnMeanings[key] || label;
   if (key === "processing_state") th.classList.add("state-column");
   const button = node("button", label);
   button.type = "button";
@@ -223,10 +225,6 @@ function cells(row, fields) {
    if (value===null||value===undefined) td.title = "Count unknown; not zero";
   }
   if (value===null||value===undefined||value===""||value==="unverified") td.classList.add("unknown");
-  if (fields === columns.localities && key === "processed_samples" &&
-      ["unverified","running","failed"].includes(row.processing_state)) {
-   td.textContent += " (" + row.processing_state + ")";
-  }
   if (key==="flags") td.classList.add("notes");
   if (key==="group_codes"||key==="sample_sets") td.classList.add("codes");
   tr.append(td);

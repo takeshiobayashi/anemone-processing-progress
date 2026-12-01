@@ -1,7 +1,7 @@
 {
-  "schema_version": 12,
-  "data_version": "cffcdae277f2ef80",
-  "generated_at": "2026-12-01T11:50:52.611Z",
+  "schema_version": 11,
+  "data_version": "ff6b433290602ff1",
+  "generated_at": "2026-12-01T11:59:09.889Z",
   "data_cutoff": "2026-11-27T12:25:53.035Z",
   "automation_state": "offline_candidate",
   "code_version": "a9a082beff1e7adf",
@@ -13218,7 +13218,7 @@
       "run_id": "2025-run-11",
       "sample_set": "DK25907",
       "marker": "MiFish",
-      "date": "2026-07"
+      "date": "2026-07-23"
     },
     {
       "run_id": "2025-run-11",

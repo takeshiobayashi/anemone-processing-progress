@@ -130,7 +130,10 @@ if (linkedGroup && codes.includes(linkedGroup)) {
 document.getElementById("issue-count").textContent="("+data.issues.length+")";
 for(const issue of data.issues)document.getElementById("issues").append(node("li",issue.run_id+" / "+issue.sample_set+": "+lookup(flags,issue.kind)));
 const collator = new Intl.Collator("en", {numeric: true, sensitivity: "base"});
-const mainSort = {runs: {}, localities: {}};
+const mainSort = {
+ runs: {key: "run_id", descending: true},
+ localities: {key: "run_id", descending: true}
+};
 
 function sortValue(row, key) {
  const value = row[key];

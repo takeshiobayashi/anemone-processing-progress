@@ -11,7 +11,7 @@ const fields = [
  ["controlListed", "C.listed", "Control libraries matched between the sample information and sequencing index"],
  ["controlDmx", "C.dmx", "Control libraries with both demultiplexed files present and nonempty"],
  ["controlFilt", "C.filt", "Control libraries with a nonempty filtered file"],
- ["claidentDate", "Claident", "Claident completion date for this run, Kazusa ID and marker (JST)"]
+ ["claidentDate", "Claident", "Completion date for the results in this row (JST)"]
 ];
 const controlFields = new Set(["controlListed", "controlDmx", "controlFilt"]);
 const numeric = new Set(["listed", "dmx", "filt", ...controlFields]);
@@ -119,9 +119,20 @@ function makeRows() {
  return [...summaries.values(), ...sites.values(), ...receipts];
 }
 const rows = makeRows();
-const completionDates = new Map((data.claident_completion_dates || []).map(item =>
- [key(item.run_id, item.sample_set, item.marker), item.date]));
-for (const row of rows) row.claidentDate = completionDates.get(key(row.run_id, row.sample_set, row.marker));
+const completionDates = new Map();
+const siteDates = new Map();
+for (const item of data.claident_completion_dates || []) {
+ const scope = key(item.run_id, item.sample_set, item.marker);
+ completionDates.set(scope, item.date);
+ if (item.site_dates) {
+  siteDates.set(scope, new Map(item.site_dates.map(site => [site.group ?? unknownGroup, site.date])));
+ }
+}
+for (const row of rows) {
+ const scope = key(row.run_id, row.sample_set, row.marker);
+ row.claidentDate = row.group !== wholeSet && siteDates.has(scope)
+  ? siteDates.get(scope).get(row.group) : completionDates.get(scope);
+}
 const collator = new Intl.Collator("en", {numeric:true, sensitivity:"base"});
 const compare = (a,b) => collator.compare(a,b);
 rows.sort((a,b) => compare(b.run_id,a.run_id) || compare(a.sample_set || "",b.sample_set || "") ||

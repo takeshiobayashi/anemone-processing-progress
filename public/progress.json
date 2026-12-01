@@ -1,10 +1,10 @@
 {
-  "schema_version": 11,
-  "data_version": "ff6b433290602ff1",
-  "generated_at": "2026-12-01T11:59:09.889Z",
+  "schema_version": 13,
+  "data_version": "c3217149f8945722",
+  "generated_at": "2026-12-01T12:07:51.274Z",
   "data_cutoff": "2026-11-27T12:25:53.035Z",
   "automation_state": "offline_candidate",
-  "code_version": "a9a082beff1e7adf",
+  "code_version": "ba83903326123a88",
   "runs": [
     {
       "run_id": "2026-run-09",
@@ -13218,7 +13218,73 @@
       "run_id": "2025-run-11",
       "sample_set": "DK25907",
       "marker": "MiFish",
-      "date": "2026-07-23"
+      "date": "2026-07-23",
+      "site_dates": [
+        {
+          "group": "AKS",
+          "date": "2026-07-22"
+        },
+        {
+          "group": "AKU",
+          "date": "2026-07-22"
+        },
+        {
+          "group": "AMS",
+          "date": "2026-07-22"
+        },
+        {
+          "group": "ASU",
+          "date": "2026-07-22"
+        },
+        {
+          "group": "HUA",
+          "date": "2026-07-22"
+        },
+        {
+          "group": "HUF",
+          "date": "2026-07-22"
+        },
+        {
+          "group": "KUE",
+          "date": "2026-07-22"
+        },
+        {
+          "group": "KUM",
+          "date": "2026-07-23"
+        },
+        {
+          "group": "NML",
+          "date": "2026-07-22"
+        },
+        {
+          "group": "RUI",
+          "date": "2026-07-22"
+        },
+        {
+          "group": "SBC",
+          "date": "2026-07-22"
+        },
+        {
+          "group": "SMD",
+          "date": "2026-07-22"
+        },
+        {
+          "group": "SMU",
+          "date": "2026-07-22"
+        },
+        {
+          "group": "SZW",
+          "date": "2026-07-22"
+        },
+        {
+          "group": "TMK",
+          "date": "2026-07-22"
+        },
+        {
+          "group": "TSD",
+          "date": "2026-07-22"
+        }
+      ]
     },
     {
       "run_id": "2025-run-11",

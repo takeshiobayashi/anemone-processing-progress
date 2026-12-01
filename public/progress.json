@@ -1,10 +1,10 @@
 {
-  "schema_version": 8,
-  "data_version": "a04e257ae5a34216",
-  "generated_at": "2026-12-01T07:37:55.641Z",
+  "schema_version": 9,
+  "data_version": "a89fc7abaa51d4ee",
+  "generated_at": "2026-12-01T07:58:03.866Z",
   "data_cutoff": "2026-11-27T12:25:53.035Z",
   "automation_state": "offline_candidate",
-  "code_version": "5fe913dc16391b04",
+  "code_version": "ae4dd50bde70291c",
   "runs": [
     {
       "run_id": "2026-run-09",
@@ -9568,25 +9568,49 @@
       "run_id": "2025-run-01",
       "sample_set": "DK24914",
       "marker": "MiFish",
-      "checked_at": "2026-12-01T07:37:48.728Z",
+      "checked_at": "2026-12-01T07:52:56.282Z",
       "indexed_samples": 499,
       "files_demux_samples": 499,
       "files_filtered_samples": 499,
-      "indexed_controls": null,
-      "files_demux_controls": null,
-      "files_filtered_controls": null
+      "indexed_controls": 215,
+      "files_demux_controls": 215,
+      "files_filtered_controls": 213
     },
     {
       "run_id": "2025-run-01",
       "sample_set": "DK24919",
       "marker": "MiFish",
-      "checked_at": "2026-12-01T07:37:48.728Z",
+      "checked_at": "2026-12-01T07:52:56.282Z",
       "indexed_samples": 1,
       "files_demux_samples": 1,
       "files_filtered_samples": 1,
-      "indexed_controls": null,
-      "files_demux_controls": null,
-      "files_filtered_controls": null
+      "indexed_controls": 1,
+      "files_demux_controls": 0,
+      "files_filtered_controls": 0
+    },
+    {
+      "run_id": "2026-run-08",
+      "sample_set": "DK26906",
+      "marker": "MiFish",
+      "checked_at": "2026-12-01T07:57:42.423Z",
+      "indexed_samples": 97,
+      "files_demux_samples": 97,
+      "files_filtered_samples": 97,
+      "indexed_controls": 41,
+      "files_demux_controls": 41,
+      "files_filtered_controls": 41
+    },
+    {
+      "run_id": "2026-run-08",
+      "sample_set": "DK26911",
+      "marker": "MiFish",
+      "checked_at": "2026-12-01T07:57:42.423Z",
+      "indexed_samples": 48,
+      "files_demux_samples": 48,
+      "files_filtered_samples": 48,
+      "indexed_controls": 16,
+      "files_demux_controls": 16,
+      "files_filtered_controls": 16
     }
   ],
   "paired_sample_rosters": [
@@ -9594,301 +9618,351 @@
       "run_id": "2025-run-01",
       "sample_set": "DK24914",
       "marker": "MiFish",
-      "listed_samples": 499
+      "listed_samples": 499,
+      "listed_controls": 215
     },
     {
       "run_id": "2025-run-01",
       "sample_set": "DK24919",
       "marker": "MiFish",
-      "listed_samples": 1
+      "listed_samples": 1,
+      "listed_controls": 1
     },
     {
       "run_id": "2025-run-02",
       "sample_set": "DK24914",
       "marker": "MiFish",
-      "listed_samples": 2
+      "listed_samples": 2,
+      "listed_controls": 1
     },
     {
       "run_id": "2025-run-02",
       "sample_set": "DK24921",
       "marker": "MiFish",
-      "listed_samples": 6
+      "listed_samples": 6,
+      "listed_controls": 7
     },
     {
       "run_id": "2025-run-02",
       "sample_set": "DK24922",
       "marker": "MiFish",
-      "listed_samples": 162
+      "listed_samples": 162,
+      "listed_controls": 79
     },
     {
       "run_id": "2025-run-03",
       "sample_set": "DK23088-03",
       "marker": "MiFish",
-      "listed_samples": 74
+      "listed_samples": 74,
+      "listed_controls": 27
     },
     {
       "run_id": "2025-run-03",
       "sample_set": "DK24923",
       "marker": "MiFish",
-      "listed_samples": 55
+      "listed_samples": 55,
+      "listed_controls": 27
     },
     {
       "run_id": "2025-run-03",
       "sample_set": "DK25901",
       "marker": "MiFish",
-      "listed_samples": 23
+      "listed_samples": 23,
+      "listed_controls": 12
     },
     {
       "run_id": "2025-run-04",
       "sample_set": "CR25008",
       "marker": "MiFish",
-      "listed_samples": 0
+      "listed_samples": 0,
+      "listed_controls": 0
     },
     {
       "run_id": "2025-run-04",
       "sample_set": "DK25902",
       "marker": "MiFish",
-      "listed_samples": 10
+      "listed_samples": 10,
+      "listed_controls": 5
     },
     {
       "run_id": "2025-run-04",
       "sample_set": "DK25911",
       "marker": "MiFish",
-      "listed_samples": 4
+      "listed_samples": 4,
+      "listed_controls": 4
     },
     {
       "run_id": "2025-run-06",
       "sample_set": "DK25904",
       "marker": "MiFish",
-      "listed_samples": 55
+      "listed_samples": 55,
+      "listed_controls": 31
     },
     {
       "run_id": "2025-run-06",
       "sample_set": "DK25911-2",
       "marker": "MiFish",
-      "listed_samples": 104
+      "listed_samples": 104,
+      "listed_controls": 19
     },
     {
       "run_id": "2025-run-06",
       "sample_set": "DK25916",
       "marker": "MiFish",
-      "listed_samples": 2
+      "listed_samples": 2,
+      "listed_controls": 3
     },
     {
       "run_id": "2025-run-07",
       "sample_set": "CR25008",
       "marker": "MiFish",
-      "listed_samples": 0
+      "listed_samples": 0,
+      "listed_controls": 0
     },
     {
       "run_id": "2025-run-07",
       "sample_set": "DK25913",
       "marker": "MiFish",
-      "listed_samples": 7
+      "listed_samples": 7,
+      "listed_controls": 3
     },
     {
       "run_id": "2025-run-07",
       "sample_set": "DK25919",
       "marker": "MiFish",
-      "listed_samples": 4
+      "listed_samples": 4,
+      "listed_controls": 3
     },
     {
       "run_id": "2025-run-08",
       "sample_set": "DK23088-05",
       "marker": "MiFish",
-      "listed_samples": 77
+      "listed_samples": 77,
+      "listed_controls": 14
     },
     {
       "run_id": "2025-run-08",
       "sample_set": "DK25906",
       "marker": "MiFish",
-      "listed_samples": 90
+      "listed_samples": 90,
+      "listed_controls": 38
     },
     {
       "run_id": "2025-run-08",
       "sample_set": "DK25907-01",
       "marker": "MiFish",
-      "listed_samples": 14
+      "listed_samples": 14,
+      "listed_controls": 6
     },
     {
       "run_id": "2025-run-08",
       "sample_set": "DK25912-01",
       "marker": "MiFish",
-      "listed_samples": 8
+      "listed_samples": 8,
+      "listed_controls": 5
     },
     {
       "run_id": "2025-run-08",
       "sample_set": "DK25917-01",
       "marker": "MiFish",
-      "listed_samples": 1
+      "listed_samples": 1,
+      "listed_controls": 3
     },
     {
       "run_id": "2025-run-09",
       "sample_set": "DK25920",
       "marker": "MiFish",
-      "listed_samples": 5
+      "listed_samples": 5,
+      "listed_controls": 3
     },
     {
       "run_id": "2025-run-09",
       "sample_set": "DK25922",
       "marker": "MiFish",
-      "listed_samples": 12
+      "listed_samples": 12,
+      "listed_controls": 6
     },
     {
       "run_id": "2025-run-10",
       "sample_set": "DK23088",
       "marker": "MiFish",
-      "listed_samples": 4
+      "listed_samples": 4,
+      "listed_controls": 2
     },
     {
       "run_id": "2025-run-10",
       "sample_set": "DK25909",
       "marker": "MiFish",
-      "listed_samples": 54
+      "listed_samples": 54,
+      "listed_controls": 27
     },
     {
       "run_id": "2025-run-10",
       "sample_set": "DK25915",
       "marker": "MiFish",
-      "listed_samples": 140
+      "listed_samples": 140,
+      "listed_controls": 41
     },
     {
       "run_id": "2025-run-10",
       "sample_set": "DK25921",
       "marker": "MiFish",
-      "listed_samples": 12
+      "listed_samples": 12,
+      "listed_controls": 7
     },
     {
       "run_id": "2025-run-10",
       "sample_set": "DK25924",
       "marker": "MiFish",
-      "listed_samples": 7
+      "listed_samples": 7,
+      "listed_controls": 5
     },
     {
       "run_id": "2025-run-10",
       "sample_set": "DK25926",
       "marker": "MiFish",
-      "listed_samples": 3
+      "listed_samples": 3,
+      "listed_controls": 3
     },
     {
       "run_id": "2025-run-11",
       "sample_set": "DK25907",
       "marker": "MiFish",
-      "listed_samples": 285
+      "listed_samples": 285,
+      "listed_controls": 127
     },
     {
       "run_id": "2025-run-11",
       "sample_set": "DK25912",
       "marker": "MiFish",
-      "listed_samples": 19
+      "listed_samples": 19,
+      "listed_controls": 9
     },
     {
       "run_id": "2025-run-11",
       "sample_set": "DK25917",
       "marker": "MiFish",
-      "listed_samples": 48
+      "listed_samples": 48,
+      "listed_controls": 14
     },
     {
       "run_id": "2025-run-11",
       "sample_set": "DK25925",
       "marker": "MiFish",
-      "listed_samples": 50
+      "listed_samples": 50,
+      "listed_controls": 26
     },
     {
       "run_id": "2025-run-12",
       "sample_set": "DK23088",
       "marker": "MiFish",
-      "listed_samples": 361
+      "listed_samples": 361,
+      "listed_controls": 106
     },
     {
       "run_id": "2025-run-12",
       "sample_set": "DK25921",
       "marker": "MiFish",
-      "listed_samples": 282
+      "listed_samples": 282,
+      "listed_controls": 110
     },
     {
       "run_id": "2025-run-13",
       "sample_set": "DK25931",
       "marker": "MiFish",
-      "listed_samples": 8
+      "listed_samples": 8,
+      "listed_controls": 3
     },
     {
       "run_id": "2025-run-14",
       "sample_set": "DK23088",
       "marker": "MiFish",
-      "listed_samples": 2
+      "listed_samples": 2,
+      "listed_controls": 2
     },
     {
       "run_id": "2025-run-14",
       "sample_set": "DK25907",
       "marker": "MiFish",
-      "listed_samples": 5
+      "listed_samples": 5,
+      "listed_controls": 1
     },
     {
       "run_id": "2026-run-01",
       "sample_set": "DK25927",
       "marker": "MiFish",
-      "listed_samples": 54
+      "listed_samples": 54,
+      "listed_controls": 23
     },
     {
       "run_id": "2026-run-01",
       "sample_set": "DK25932",
       "marker": "MiFish",
-      "listed_samples": 5
+      "listed_samples": 5,
+      "listed_controls": 5
     },
     {
       "run_id": "2026-run-01",
       "sample_set": "DK26901",
       "marker": "MiFish",
-      "listed_samples": 36
+      "listed_samples": 36,
+      "listed_controls": 15
     },
     {
       "run_id": "2026-run-02",
       "sample_set": "DK23088-559",
       "marker": "MiFish",
-      "listed_samples": 1
+      "listed_samples": 1,
+      "listed_controls": 0
     },
     {
       "run_id": "2026-run-03",
       "sample_set": "DK26903",
       "marker": "MiFish",
-      "listed_samples": 141
+      "listed_samples": 141,
+      "listed_controls": 75
     },
     {
       "run_id": "2026-run-03",
       "sample_set": "DK26904",
       "marker": "MiFish",
-      "listed_samples": 26
+      "listed_samples": 26,
+      "listed_controls": 8
     },
     {
       "run_id": "2026-run-06",
       "sample_set": "DK26908",
       "marker": "MiFish",
-      "listed_samples": 5
+      "listed_samples": 5,
+      "listed_controls": 3
     },
     {
       "run_id": "2026-run-08",
       "sample_set": "DK26906",
       "marker": "MiFish",
-      "listed_samples": 97
+      "listed_samples": 97,
+      "listed_controls": 41
     },
     {
       "run_id": "2026-run-08",
       "sample_set": "DK26911",
       "marker": "MiFish",
-      "listed_samples": 48
+      "listed_samples": 48,
+      "listed_controls": 16
     },
     {
       "run_id": "2026-run-09",
       "sample_set": "DK26907",
       "marker": "MiFish",
-      "listed_samples": 156
+      "listed_samples": 156,
+      "listed_controls": 53
     },
     {
       "run_id": "2026-run-09",
       "sample_set": "DK26909",
       "marker": "MiFish",
-      "listed_samples": 29
+      "listed_samples": 29,
+      "listed_controls": 12
     }
   ],
   "observation_schema_version": 6

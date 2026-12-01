@@ -5,11 +5,15 @@ const fields = [
  ["sample_set", "Set", "Sample set in this run"],
  ["group", "Site group", "All sites is the set summary. A site group is part of that summary."],
  ["marker", "Marker", "Assay marker"],
- ["listed", "Listed", "All sites: ordinary libraries matched between the sample information and sequencing index. Site group: ordinary libraries assigned to that group."],
+ ["listed", "S.listed", "All sites: ordinary libraries matched between the sample information and sequencing index. Site group: ordinary libraries assigned to that group."],
  ["dmx", "S.dmx", "Sample libraries with both demultiplexed files present and nonempty"],
- ["filt", "S.filt", "Sample libraries with a nonempty filtered file"]
+ ["filt", "S.filt", "Sample libraries with a nonempty filtered file"],
+ ["controlListed", "C.listed", "Control libraries matched between the sample information and sequencing index"],
+ ["controlDmx", "C.dmx", "Control libraries with both demultiplexed files present and nonempty"],
+ ["controlFilt", "C.filt", "Control libraries with a nonempty filtered file"]
 ];
-const numeric = new Set(["listed", "dmx", "filt"]);
+const controlFields = new Set(["controlListed", "controlDmx", "controlFilt"]);
+const numeric = new Set(["listed", "dmx", "filt", ...controlFields]);
 const wholeSet = "All sites";
 const unknownGroup = "Unassigned";
 const key = (...parts) => JSON.stringify(parts);
@@ -24,7 +28,9 @@ function addOption(select, value, label) {
  option.value = value;
  select.append(option);
 }
-function format(field, value) {
+function format(row, field) {
+ if (row.codes && controlFields.has(field)) return "—";
+ const value = row[field];
  if (value == null) return numeric.has(field) ? "?" : "—";
  return String(value);
 }
@@ -64,12 +70,16 @@ function makeRows() {
  }
  for (const delivery of data.deliveries) summary(delivery.run_id, delivery.sample_set, delivery.marker);
  for (const roster of data.paired_sample_rosters || []) {
-  summary(roster.run_id, roster.sample_set, roster.marker).listed = roster.listed_samples;
+  const row = summary(roster.run_id, roster.sample_set, roster.marker);
+  row.listed = roster.listed_samples;
+  row.controlListed = roster.listed_controls;
  }
  for (const obs of data.sample_set_file_observations || []) {
   const row = summary(obs.run_id, obs.sample_set, obs.marker);
   row.dmx = obs.files_demux_samples;
   row.filt = obs.files_filtered_samples;
+  row.controlDmx = obs.files_demux_controls;
+  row.controlFilt = obs.files_filtered_controls;
  }
  // Source row numbers address localities before grouping, sorting or filtering.
  data.localities.forEach((site, index) => {
@@ -171,7 +181,7 @@ function render() {
   if (group === "sets" && row.group !== wholeSet) return false;
   if (group === "unknown" && row.group !== unknownGroup) return false;
   if (group && group !== "sets" && group !== "unknown" && !row.codes?.includes(group)) return false;
-  return !query || fields.some(([f]) => format(f,row[f]).toLowerCase().includes(query));
+  return !query || fields.some(([f]) => format(row,f).toLowerCase().includes(query));
  });
  matched.sort((a,b) => {
   const left = a[sort.field], right = b[sort.field];
@@ -187,7 +197,7 @@ function render() {
  get("table-body").replaceChildren(...matched.map(row => {
   const tr = document.createElement("tr");
   for (const [field] of fields) {
-   const td = element("td",format(field,row[field]));
+   const td = element("td",format(row,field));
    if (numeric.has(field)) td.classList.add("numeric");
    if (row[field] == null) td.classList.add("unknown");
    tr.append(td);

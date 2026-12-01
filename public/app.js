@@ -18,6 +18,8 @@ const flags = {corrected_batch_id:"Sample-set ID corrected from checked evidence
 const stateFields = new Set(["processing_state","metadata_match","db_registration","scientific_release"]);
 const countFields = new Set(["delivered_samples","delivered_controls","processed_samples","processed_controls","missing_samples","missing_controls"]);
 function lookup(mapping,key){return Object.prototype.hasOwnProperty.call(mapping,key)?mapping[key]:String(key);}
+const fileColumns = [["files_demux_samples","S.dmx"],["files_filtered_samples","S.filt"],["files_demux_controls","C.dmx"],["files_filtered_controls","C.filt"]];
+const hasFileCounts = Boolean(data.file_observations || data.run_file_observations);
 const columns = {
  runs:[["run_id","Run"],["sample_sets","Sets"],["processing_state","State"],["db_registration","DB"],["scientific_release","Release"]],
  sample_sets:[
@@ -27,7 +29,11 @@ const columns = {
   ["indexed_controls","C.idx"],["files_demux_controls","C.dmx"],["files_filtered_controls","C.filt"],
   ["group_codes","Groups"],["flags","Notes"]
  ],
- localities:[["run_id","Run"],["sample_set","Set"],["delivery_id","Delivery"],["marker","Marker"],["group_codes","Groups"],["delivered_samples","Samp."],["processed_samples","Done"],["missing_samples","Miss."],["processing_state","State"],["missing_name_codes","No code"]],
+ localities:[
+  ["group_codes","Groups"],["run_id","Run"],["delivered_samples","Samp."],["processed_samples","Done"],
+  ...(hasFileCounts ? fileColumns.slice(0,2) : []),
+  ["sample_set","Set"],["delivery_id","Delivery"],["marker","Marker"],["missing_name_codes","No code"]
+ ],
  deliveries:[["run_id","Run"],["sample_set","Set"],["delivery_id","Delivery"],["marker","Marker"],["delivered_samples","Samp."],["processed_samples","Done"],["missing_samples","Miss."],["delivered_controls","Ctrl."],["processed_controls","C.done"],["missing_controls","C.miss"],["processing_state","State"]]
 };
 const columnMeanings = {run_id:"Sequencing-run ID",sample_sets:"Associated sample sets",sample_set:"Sample-set ID",group_codes:"Three-letter groups; not necessarily individual sites",delivery_id:"Selected delivery batch",marker:"Assay marker",delivered_samples:"Sample libraries in matched deliveries, per marker",delivered_controls:"Control libraries in matched deliveries, per marker",processed_samples:"Sample-library results verified by execution records",missing_samples:"Expected sample-library results missing after finalized processing",processed_controls:"Control-library results verified by execution records",missing_controls:"Expected control-library results missing after finalized processing",processing_state:"Status for the scope of this view",db_registration:"ANEMONE DB registration",scientific_release:"Scientific dataset release",flags:"Source consistency notes",missing_name_codes:"Sample-library names without a recognized group code"};
@@ -57,8 +63,10 @@ if (setInventory) {
  columnMeanings.breakdown_samples = "Sample libraries represented in the sampling-site breakdown";
  columnMeanings.result_checked_at = "Separate verification time for the finalized result roster";
 }
-const fileColumns = [["files_demux_samples","S.dmx"],["files_filtered_samples","S.filt"],["files_demux_controls","C.dmx"],["files_filtered_controls","C.filt"]];
-if(data.file_observations || runInventory){for(const view of ["runs","localities","deliveries"]){columns[view].push(...fileColumns.filter(([key])=>view!=="localities"||!key.endsWith("controls")));}}
+if (hasFileCounts) {
+ columns.runs.push(...fileColumns);
+ columns.deliveries.push(...fileColumns);
+}
 for(const [key] of fileColumns){countFields.add(key);columnMeanings[key]=(key.endsWith("controls")?"Control":"Sample")+" libraries with files present at nonzero byte size: "+(key.includes("demux")?"forward and reverse demultiplexed files":"filtered files")+"; verified MiFish run, sample-set or delivery scope, fixed filenames; 0 means none found there";}
 for (const role of ["samples","controls"]) {
  const indexField = "indexed_" + role;
@@ -215,6 +223,10 @@ function cells(row, fields) {
    if (value===null||value===undefined) td.title = "Count unknown; not zero";
   }
   if (value===null||value===undefined||value===""||value==="unverified") td.classList.add("unknown");
+  if (fields === columns.localities && key === "processed_samples" &&
+      ["unverified","running","failed"].includes(row.processing_state)) {
+   td.textContent += " (" + row.processing_state + ")";
+  }
   if (key==="flags") td.classList.add("notes");
   if (key==="group_codes"||key==="sample_sets") td.classList.add("codes");
   tr.append(td);

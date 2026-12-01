@@ -29,7 +29,7 @@ function addOption(select, value, label) {
  select.append(option);
 }
 function format(row, field) {
- if (row.codes && controlFields.has(field)) return "—";
+ if (row.deliveryLocality && controlFields.has(field)) return "—";
  const value = row[field];
  if (value == null) return numeric.has(field) ? "?" : "—";
  return String(value);
@@ -81,13 +81,25 @@ function makeRows() {
   row.controlDmx = obs.files_demux_controls;
   row.controlFilt = obs.files_filtered_controls;
  }
+ const assignedScopes = new Set();
+ for (const item of data.site_groups || []) {
+  assignedScopes.add(key(item.run_id,item.sample_set,item.marker));
+  const group = item.group ?? unknownGroup;
+  summary(item.run_id, item.sample_set, item.marker);
+  sites.set(key(item.run_id,item.sample_set,item.marker,group), {
+   run_id:item.run_id, sample_set:item.sample_set, marker:item.marker, group, codes:item.group ? [item.group] : [],
+   listed:item.listed_samples, dmx:item.files_demux_samples, filt:item.files_filtered_samples,
+   controlListed:item.listed_controls, controlDmx:item.files_demux_controls, controlFilt:item.files_filtered_controls
+  });
+ }
  // Source row numbers address localities before grouping, sorting or filtering.
  data.localities.forEach((site, index) => {
   const {run_id:run, sample_set:set, marker} = site;
+  if (assignedScopes.has(key(run, set, marker))) return;
   const codes = siteCodes(site);
   const group = codes.length ? codes.join(" / ") : unknownGroup;
   const id = key(run, set, marker, group);
-  if (!sites.has(id)) sites.set(id, {run_id:run, sample_set:set, group, codes, marker, listed:0, dmx:0, filt:0});
+  if (!sites.has(id)) sites.set(id, {run_id:run, sample_set:set, group, codes, marker, deliveryLocality:true, listed:0, dmx:0, filt:0});
   const row = sites.get(id);
   summary(run, set, marker);
   row.listed = addCount(row.listed, site.delivered_samples);
@@ -111,7 +123,7 @@ rows.sort((a,b) => compare(b.run_id,a.run_id) || compare(a.sample_set || "",b.sa
  compare(a.marker || "",b.marker || "") || Number(b.group === wholeSet) - Number(a.group === wholeSet) ||
  compare(a.group || "",b.group || ""));
 const knownCodes = new Set();
-for (const site of data.localities) for (const code of siteCodes(site)) knownCodes.add(code);
+for (const row of rows) for (const code of row.codes || []) knownCodes.add(code);
 for (const run of data.runs) addOption(get("run"), run.run_id, run.run_id);
 addOption(get("group"), "sets", "Set summaries");
 for (const code of [...knownCodes].sort(compare)) addOption(get("group"), code, code);
@@ -119,7 +131,10 @@ if (rows.some(r => r.group === unknownGroup)) addOption(get("group"), "unknown",
 const linked = new URLSearchParams(location.search).get("group");
 if (linked) {
  const group = linked === "—" ? "unknown" : linked;
- if (![...get("group").options].some(o => o.value === group)) addOption(get("group"), group, group === "unknown" ? unknownGroup : group);
+ if (![...get("group").options].some(o => o.value === group)) {
+  const label = /^[A-Z]{3}$/.test(group) ? group + " (no records)" : "Group not in this edition";
+  addOption(get("group"), group, label);
+ }
  get("group").value = group;
 }
 function time(value) {

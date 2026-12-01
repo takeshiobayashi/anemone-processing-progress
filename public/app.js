@@ -211,6 +211,7 @@ function render() {
  }
  get("table-body").replaceChildren(...matched.map(row => {
   const tr = document.createElement("tr");
+  if (row.group === wholeSet) tr.classList.add("set-summary");
   for (const [field] of fields) {
    const td = element("td",format(row,field));
    if (numeric.has(field)) td.classList.add("numeric");

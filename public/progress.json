@@ -1,10 +1,10 @@
 {
   "schema_version": 10,
-  "data_version": "e3a9020d11456f44",
-  "generated_at": "2026-12-01T08:37:16.522Z",
+  "data_version": "ae4f35be2a72b893",
+  "generated_at": "2026-12-01T09:21:09.214Z",
   "data_cutoff": "2026-11-27T12:25:53.035Z",
   "automation_state": "offline_candidate",
-  "code_version": "ede97bcdab464369",
+  "code_version": "2f17a6e0b18f5b60",
   "runs": [
     {
       "run_id": "2026-run-09",
@@ -28,7 +28,7 @@
         "DK26911"
       ],
       "group_codes": [],
-      "processing_state": "unverified",
+      "processing_state": "technical_complete",
       "processed_samples": null,
       "missing_samples": null,
       "processed_controls": null,

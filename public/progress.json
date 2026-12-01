@@ -1,10 +1,10 @@
 {
-  "schema_version": 11,
-  "data_version": "62aa0014f2e5490c",
-  "generated_at": "2026-12-01T11:13:48.578Z",
+  "schema_version": 12,
+  "data_version": "cffcdae277f2ef80",
+  "generated_at": "2026-12-01T11:50:52.611Z",
   "data_cutoff": "2026-11-27T12:25:53.035Z",
   "automation_state": "offline_candidate",
-  "code_version": "ba0888ecdc0bcc87",
+  "code_version": "a9a082beff1e7adf",
   "runs": [
     {
       "run_id": "2026-run-09",
@@ -13165,6 +13165,108 @@
       "sample_set": "DK26909",
       "marker": "MiFish",
       "date": "2026-11-30"
+    },
+    {
+      "run_id": "2025-run-07",
+      "sample_set": "DK25913",
+      "marker": "MiFish",
+      "date": "2026-09-16"
+    },
+    {
+      "run_id": "2025-run-07",
+      "sample_set": "DK25919",
+      "marker": "MiFish",
+      "date": "2026-09-16"
+    },
+    {
+      "run_id": "2025-run-10",
+      "sample_set": "DK23088",
+      "marker": "MiFish",
+      "date": "2026-08-24"
+    },
+    {
+      "run_id": "2025-run-10",
+      "sample_set": "DK25909",
+      "marker": "MiFish",
+      "date": "2026-08-24"
+    },
+    {
+      "run_id": "2025-run-10",
+      "sample_set": "DK25915",
+      "marker": "MiFish",
+      "date": "2026-08-24"
+    },
+    {
+      "run_id": "2025-run-10",
+      "sample_set": "DK25921",
+      "marker": "MiFish",
+      "date": "2026-08-24"
+    },
+    {
+      "run_id": "2025-run-10",
+      "sample_set": "DK25924",
+      "marker": "MiFish",
+      "date": "2026-08-24"
+    },
+    {
+      "run_id": "2025-run-10",
+      "sample_set": "DK25926",
+      "marker": "MiFish",
+      "date": "2026-08-24"
+    },
+    {
+      "run_id": "2025-run-11",
+      "sample_set": "DK25907",
+      "marker": "MiFish",
+      "date": "2026-07"
+    },
+    {
+      "run_id": "2025-run-11",
+      "sample_set": "DK25912",
+      "marker": "MiFish",
+      "date": "2026-07-22"
+    },
+    {
+      "run_id": "2025-run-11",
+      "sample_set": "DK25917",
+      "marker": "MiFish",
+      "date": "2026-07-22"
+    },
+    {
+      "run_id": "2025-run-11",
+      "sample_set": "DK25925",
+      "marker": "MiFish",
+      "date": "2026-07-22"
+    },
+    {
+      "run_id": "2025-run-12",
+      "sample_set": "DK23088",
+      "marker": "MiFish",
+      "date": "2026-07-31"
+    },
+    {
+      "run_id": "2025-run-12",
+      "sample_set": "DK25921",
+      "marker": "MiFish",
+      "date": "2026-07-31"
+    },
+    {
+      "run_id": "2025-run-13",
+      "sample_set": "DK25931",
+      "marker": "MiFish",
+      "date": "2026-08-20"
+    },
+    {
+      "run_id": "2025-run-14",
+      "sample_set": "DK23088",
+      "marker": "MiFish",
+      "date": "2026-07-09"
+    },
+    {
+      "run_id": "2025-run-14",
+      "sample_set": "DK25907",
+      "marker": "MiFish",
+      "date": "2026-07-09"
     }
   ],
   "observation_schema_version": 6

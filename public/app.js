@@ -1,222 +1,246 @@
 "use strict";
 const data = JSON.parse(document.getElementById("progress-data").textContent);
-const flags = {corrected_batch_id:"Sample-set ID corrected from checked evidence",malformed_group_code:"Check joined or malformed group codes",repeated_group_code:"Repeated group code",overview_sample_set_missing_detail:"Listed in run overview; absent from sample-set details",detail_sample_set_missing_overview:"Listed in sample-set details; absent from run overview",sampling_group_from_matched_record:"Site group shown from matched sampling records; catalogue Groups are unchanged"};
-const countFields = new Set(["delivered_samples","missing_name_codes"]);
-function lookup(mapping,key){return Object.prototype.hasOwnProperty.call(mapping,key)?mapping[key]:String(key);}
-const fileColumns = [["files_demux_samples","S.dmx"],["files_filtered_samples","S.filt"],["files_demux_controls","C.dmx"],["files_filtered_controls","C.filt"]];
-const hasFileCounts = Boolean(data.file_observations || data.run_file_observations);
-const columns = {
- runs:[
-  ["run_id","Run"],["sample_set","Set"],
-  ["indexed_samples","S.idx"],["files_demux_samples","S.dmx"],["files_filtered_samples","S.filt"],
-  ["indexed_controls","C.idx"],["files_demux_controls","C.dmx"],["files_filtered_controls","C.filt"],
-  ["group_codes","Groups"]
- ],
- localities:[
-  ["group_codes","Groups"],["run_id","Run"],["delivered_samples","Listed"],
-  ...(hasFileCounts ? fileColumns.slice(0,2) : []),
-  ["sample_set","Set"],["delivery_id","Delivery"],["marker","Marker"],["missing_name_codes","No code"]
- ]
-};
-const columnMeanings = {
- run_id:"Sequencing-run ID", sample_set:"Sample-set ID", group_codes:"Three-letter groups",
- delivery_id:"Delivery batch", marker:"Assay marker",
- delivered_samples:"Sample libraries matched to the delivery and sampling records",
- missing_name_codes:"Sample-library names without a recognized group code"
-};
-const setInventory = Array.isArray(data.sample_set_file_observations);
-const setKey = value => JSON.stringify([value.run_id,value.sample_set]);
-const indexedSets = new Map((data.sample_set_file_observations || []).map(row => [setKey(row),row]));
-const setsByRun = new Map();
-for (const sampleSet of data.sample_sets) {
- if (!setsByRun.has(sampleSet.run_id)) setsByRun.set(sampleSet.run_id, []);
- setsByRun.get(sampleSet.run_id).push(sampleSet);
+const fields = [
+ ["run_id", "Run", "Sequencing run"],
+ ["sample_set", "Set", "Sample set in this run"],
+ ["group", "Site group", "All sites is the set summary. A site group is part of that summary."],
+ ["marker", "Marker", "Assay marker"],
+ ["listed", "Listed", "Ordinary sample libraries matched to sampling records in the available site breakdown"],
+ ["dmx", "S.dmx", "Sample libraries with both demultiplexed files present and nonempty"],
+ ["filt", "S.filt", "Sample libraries with a nonempty filtered file"]
+];
+const numeric = new Set(["listed", "dmx", "filt"]);
+const wholeSet = "All sites";
+const unknownGroup = "Unassigned";
+const key = (...parts) => JSON.stringify(parts);
+const get = id => document.getElementById(id);
+function element(tag, text) {
+ const el = document.createElement(tag);
+ el.textContent = text;
+ return el;
 }
-const deliveriesBySet = new Map();
-for (const delivery of data.deliveries) {
- const key = setKey(delivery);
- if (!deliveriesBySet.has(key)) deliveriesBySet.set(key, []);
- deliveriesBySet.get(key).push(delivery);
+function addOption(select, value, label) {
+ const option = element("option", label);
+ option.value = value;
+ select.append(option);
 }
-const fileTimes = [...(data.file_observations || []), ...(data.run_file_observations || [])].map(row => row.checked_at);
-if (setInventory) {
- columns.localities = columns.localities.map(([key,label]) => key==="group_codes" ? [key,"Site group"] : [key,label]);
-}
-for(const [key] of fileColumns){countFields.add(key);columnMeanings[key]=(key.endsWith("controls")?"Control":"Sample")+" libraries with files present at nonzero byte size: "+(key.includes("demux")?"forward and reverse demultiplexed files":"filtered files")+"; verified MiFish run, sample-set or delivery scope, fixed filenames; 0 means none found there";}
-for (const role of ["samples","controls"]) {
- const indexField = "indexed_" + role;
- countFields.add(indexField);
- columnMeanings[indexField] = "Libraries indexed as " + role + " in the complete MiFish set";
-}
-function viewRow(view,original,number){
- const row={...original};
- if(view==="localities"&&row.verified_site_group)row.group_codes=[row.verified_site_group];
- if (view === "sample_sets" && setInventory) {
-  const inventory = indexedSets.get(setKey(row));
-  for (const field of ["indexed_samples","indexed_controls", ...fileColumns.map(([key])=>key)])
-   row[field] = inventory ? inventory[field] : null;
-  return row;
- }
- if (!data.file_observations) return row;
- let observed = data.file_observations.filter(record =>
-  record.run_id === row.run_id && record.sample_set === row.sample_set &&
-  (view === "sample_sets" || (record.delivery_id === row.delivery_id && record.marker === row.marker)));
- if (view === "sample_sets") {
-  const deliveries = deliveriesBySet.get(setKey(row)) || [];
-  const observedKeys = new Set(observed.map(record => JSON.stringify([record.delivery_id, record.marker])));
-  if (!deliveries.length || deliveries.length !== observed.length ||
-      !deliveries.every(record => observedKeys.has(JSON.stringify([record.delivery_id, record.marker])))) observed = [];
- }
- for(const [field] of fileColumns){const stage=field.includes("demux")?"demux":"filtered",controls=field.endsWith("controls");if(view==="localities"){const matches=observed.flatMap(r=>r.locality_counts).filter(r=>r.row_number===number);row[field]=matches.length&&!controls?matches.reduce((n,r)=>n+r[stage],0):null;}else row[field]=observed.length?observed.reduce((n,r)=>n+r[controls?"control_files":"sample_files"][stage],0):null;}
- return row;
-}
-const names = {runs:"Runs",localities:"Samples by site group"};
-const downloads = {runs:"sample_sets.csv",localities:"localities.csv"};
-let current = "localities";
-function node(tag,text){const el=document.createElement(tag);el.textContent=text;return el;}
-function display(key,value) {
- if (value == null || value === "") return countFields.has(key) ? "?" : "—";
- if (Array.isArray(value)) return value.length ? value.join(" / ") : "—";
+function format(field, value) {
+ if (value == null) return numeric.has(field) ? "?" : "—";
  return String(value);
 }
-function time(value){return new Date(value).toLocaleString("en-GB",{timeZone:"Asia/Tokyo",year:"numeric",month:"short",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false})+" JST";}
-document.getElementById("timestamps").textContent="Meta: "+time(data.data_cutoff)+(fileTimes.length?" · Files: "+time(fileTimes.reduce((a,b)=>Date.parse(a)>Date.parse(b)?a:b)):"")+" · Page: "+time(data.generated_at);
-function ageDays(value){return Math.max(0,Math.floor((Date.now()-Date.parse(value))/86400000));}
-const age=ageDays(data.data_cutoff);
-document.getElementById("freshness").textContent="Auto: pending · Meta age: "+age+" d"+(fileTimes.length?" · File age: "+Math.max(...fileTimes.map(ageDays))+" d":"");
-for(const run of data.runs){const o=node("option",run.run_id);o.value=run.run_id;document.getElementById("run").append(o);}
-const siteGroups = row => row.verified_site_group ? [row.verified_site_group] : row.group_codes;
-const codes=[...new Set([...data.sample_sets.flatMap(row=>row.group_codes),...data.localities.flatMap(siteGroups)])].sort();
-for(const code of codes){const o=node("option",code);o.value=code;document.getElementById("group").append(o);}
-const linkedGroup = globalThis.location && new URLSearchParams(globalThis.location.search).get("group");
-if (linkedGroup && codes.includes(linkedGroup)) {
- document.getElementById("group").value = linkedGroup;
+function siteCodes(row) {
+ return row.verified_site_group ? [row.verified_site_group] : [...row.group_codes].sort();
 }
-document.getElementById("issue-count").textContent="("+data.issues.length+")";
-for(const issue of data.issues)document.getElementById("issues").append(node("li",issue.run_id+" / "+issue.sample_set+": "+lookup(flags,issue.kind)));
-const collator = new Intl.Collator("en", {numeric: true, sensitivity: "base"});
-const mainSort = {
- runs: {key: "run_id", descending: true},
- localities: {key: "run_id", descending: true}
-};
-
-function sortValue(row, key) {
- const value = row[key];
- if (value == null || value === "" || (Array.isArray(value) && !value.length)) return null;
- return typeof value === "number" ? value : display(key, value);
+function validCount(value) {
+ return Number.isSafeInteger(value) && value >= 0;
 }
-
-function fillTable(head, body, fields, rows, sort) {
- const entries = rows.map(row => ({row, element: cells(row,fields)}));
- const header = document.createElement("tr");
- const controls = [];
- function applyOrder() {
-  for (const {key, th, arrow} of controls) {
-   if (key === sort.key) {
-    th.setAttribute("aria-sort", sort.descending ? "descending" : "ascending");
-    arrow.textContent = sort.descending ? "▼" : "▲";
-   } else {
-    th.removeAttribute("aria-sort");
-    arrow.textContent = "↕";
-   }
-  }
-  const ordered = entries.slice();
-  if (sort.key) {
-   ordered.sort((a, b) => {
-    const left = sortValue(a.row, sort.key), right = sortValue(b.row, sort.key);
-    if (left === null || right === null) return Number(left === null) - Number(right === null);
-    const comparison = typeof left === "number" && typeof right === "number"
-     ? left - right : collator.compare(left, right);
-    return sort.descending ? -comparison : comparison;
-   });
-  }
-  body.replaceChildren(...ordered.map(entry => entry.element));
+function addCount(current, value) {
+ return validCount(current) && validCount(value) ? current + value : null;
+}
+function makeRows() {
+ const sets = new Map(), summaries = new Map(), sites = new Map();
+ const fileByDelivery = new Map((data.file_observations || []).map(row =>
+  [key(row.run_id, row.sample_set, row.delivery_id, row.marker),
+   new Map(row.locality_counts.map(count => [count.row_number, count]))]));
+ function addSet(run, set) {
+  const id = key(run, set);
+  if (!sets.has(id)) sets.set(id, {run, set, markers: new Set()});
+  return sets.get(id);
  }
- for (const [key, label] of fields) {
-  const th = document.createElement("th");
-  th.scope = "col";
-  th.title = fields === columns.localities && key === "delivered_samples"
-   ? "Sample libraries listed in the delivery and sampling records for this site and marker. Controls are excluded."
-   : columnMeanings[key] || label;
-  const button = node("button", label);
-  button.type = "button";
-  button.classList.add("sort-heading");
-  button.setAttribute("aria-label", "Sort by " + label);
-  const arrow = node("span", "");
-  arrow.classList.add("sort-indicator");
-  arrow.setAttribute("aria-hidden", "true");
-  button.append(arrow);
-  button.addEventListener("click", () => {
-   sort.descending = sort.key === key && !sort.descending;
-   sort.key = key;
-   applyOrder();
-  });
-  th.append(button);
-  header.append(th);
-  controls.push({key, th, arrow});
- }
- head.replaceChildren(header);
- applyOrder();
-}
-function cells(row, fields) {
- const tr = document.createElement("tr");
- for (const [key] of fields) {
-  const value = row[key];
-  const td = node("td",display(key,value));
-  if (countFields.has(key)) {
-   td.classList.add("numeric");
-   if (value===null||value===undefined) td.title = "Count unknown; not zero";
+ function summary(run, set, marker) {
+  const id = key(run, set, marker);
+  if (!summaries.has(id)) {
+   addSet(run, set).markers.add(marker);
+   summaries.set(id, {run_id:run, sample_set:set, group:wholeSet, marker, listed:null, dmx:null, filt:null});
   }
-  if (value===null||value===undefined||value===""||value==="unverified") td.classList.add("unknown");
-  if (key==="group_codes") td.classList.add("codes");
-  tr.append(td);
+  return summaries.get(id);
  }
- return tr;
-}
-// Include overview-only sets, detail-only sets and newly received runs without a set ID.
-function runSetRows() {
- const rows = [];
  for (const run of data.runs) {
-  const details = new Map((setsByRun.get(run.run_id) || []).map(set => [set.sample_set, set]));
-  const ids = new Set([...run.sample_sets, ...details.keys()]);
-  if (!ids.size) ids.add(null);
-  for (const id of ids) {
-   const record = details.get(id) || {run_id: run.run_id, sample_set: id, group_codes: []};
-   rows.push(viewRow("sample_sets", record));
-  }
+  for (const set of run.sample_sets) addSet(run.run_id, set);
  }
- return rows;
-}
-const siteGroupsBySet = new Map();
-for (const site of data.localities) {
- const key = setKey(site);
- if (!siteGroupsBySet.has(key)) siteGroupsBySet.set(key, new Set());
- for (const code of siteGroups(site)) siteGroupsBySet.get(key).add(code);
-}
-const runsBySet = runSetRows();
-function render(){
- const run=document.getElementById("run").value,group=document.getElementById("group").value,query=document.getElementById("search").value.trim().toLowerCase();
- const allRows = current === "runs" ? runsBySet : data.localities.map((row,index)=>viewRow("localities",row,index+1));
- const rows=allRows.filter(r=>{
-  const key = setKey(r);
-  const groups = r.group_codes || [];
-  const matchesGroup = !group || groups.includes(group) ||
-   (current === "runs" && siteGroupsBySet.get(key)?.has(group));
-  const deliveries = current === "runs" ? (deliveriesBySet.get(key) || []).map(d=>d.delivery_id).join(" ") : "";
-  const visible = columns[current].map(([field]) => display(field,r[field])).join(" ");
-  const extra = current === "runs" ? deliveries : Object.values(r).join(" ");
-  const searchable = visible + " " + extra;
-  return (!run||r.run_id===run)&&matchesGroup&&(!query||searchable.toLowerCase().includes(query));
+ for (const set of data.sample_sets) {
+  addSet(set.run_id, set.sample_set);
+  if (set.marker) summary(set.run_id, set.sample_set, set.marker);
+ }
+ const rosters = new Map();
+ for (const delivery of data.deliveries) {
+  const row = summary(delivery.run_id, delivery.sample_set, delivery.marker);
+  const id = key(row.run_id, row.sample_set, row.marker);
+  const roster = rosters.get(id) || {declared:0, allEmpty:true, siteRecords:false, indexed:null};
+  roster.allEmpty &&= delivery.delivered_samples === 0;
+  roster.declared = addCount(roster.declared, delivery.delivered_samples);
+  rosters.set(id, roster);
+ }
+ for (const obs of data.sample_set_file_observations || []) {
+  const row = summary(obs.run_id, obs.sample_set, obs.marker);
+  const id = key(row.run_id, row.sample_set, row.marker);
+  const roster = rosters.get(id) || {declared:null, allEmpty:false, siteRecords:false, indexed:null};
+  roster.indexed = obs.indexed_samples;
+  rosters.set(id, roster);
+  row.dmx = obs.files_demux_samples;
+  row.filt = obs.files_filtered_samples;
+ }
+ // Source row numbers address localities before grouping, sorting or filtering.
+ data.localities.forEach((site, index) => {
+  const {run_id:run, sample_set:set, marker} = site;
+  const codes = siteCodes(site);
+  const group = codes.length ? codes.join(" / ") : unknownGroup;
+  const id = key(run, set, marker, group);
+  if (!sites.has(id)) sites.set(id, {run_id:run, sample_set:set, group, codes, marker, listed:0, dmx:0, filt:0});
+  const row = sites.get(id);
+  const total = summary(run, set, marker);
+  const totalId = key(run, set, marker);
+  const roster = rosters.get(totalId) || {declared:null, allEmpty:false, siteRecords:false, indexed:null};
+  total.listed = addCount(roster.siteRecords ? total.listed : 0, site.delivered_samples);
+  roster.siteRecords = true;
+  rosters.set(totalId, roster);
+  row.listed = addCount(row.listed, site.delivered_samples);
+  const files = fileByDelivery.get(key(run, set, site.delivery_id, marker))?.get(index + 1);
+  for (const [field, stage] of [["dmx","demux"],["filt","filtered"]]) {
+   row[field] = addCount(row[field], files?.[stage]);
+  }
  });
- const head=document.getElementById("table-head"),body=document.getElementById("table-body");
- fillTable(head, body, columns[current], rows, mainSort[current]);
- document.getElementById("view-title").textContent=names[current];document.getElementById("row-count").textContent=rows.length+" of "+allRows.length+" rows";
- document.getElementById("download").href=downloads[current]||"progress.json";
- document.getElementById("download").textContent=current==="runs" ? "Download set CSV" : "Download CSV";
- document.getElementById("empty").hidden=rows.length!==0;
- document.getElementById("run-set-help").hidden=current!=="runs";
- document.querySelectorAll("[data-view]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.view===current)));
+ for (const [id,roster] of rosters) {
+  const row = summaries.get(id);
+  if (!roster.siteRecords && roster.allEmpty && !(roster.indexed > 0)) row.listed = 0;
+  const coverage = [roster.declared, roster.indexed, row.dmx, row.filt].filter(validCount);
+  row.partial = validCount(row.listed) && coverage.some(n => n > row.listed);
+ }
+ for (const {run, set, markers} of sets.values()) {
+  if (!markers.size) summary(run, set, null);
+ }
+ const runsWithSets = new Set([...sets.values()].map(item => item.run));
+ const receipts = data.runs.filter(run => !runsWithSets.has(run.run_id)).map(run =>
+  ({run_id:run.run_id, sample_set:null, group:null, marker:null, listed:null, dmx:null, filt:null}));
+ return [...summaries.values(), ...sites.values(), ...receipts];
 }
-document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>{current=b.dataset.view;render();}));
-for(const id of ["run","group","search"])document.getElementById(id).addEventListener("input",render);
+const rows = makeRows();
+const collator = new Intl.Collator("en", {numeric:true, sensitivity:"base"});
+const compare = (a,b) => collator.compare(a,b);
+rows.sort((a,b) => compare(b.run_id,a.run_id) || compare(a.sample_set || "",b.sample_set || "") ||
+ compare(a.marker || "",b.marker || "") || Number(b.group === wholeSet) - Number(a.group === wholeSet) ||
+ compare(a.group || "",b.group || ""));
+const knownCodes = new Set();
+for (const site of data.localities) for (const code of siteCodes(site)) knownCodes.add(code);
+for (const run of data.runs) addOption(get("run"), run.run_id, run.run_id);
+addOption(get("group"), "sets", "Set summaries");
+for (const code of [...knownCodes].sort(compare)) addOption(get("group"), code, code);
+if (rows.some(r => r.group === unknownGroup)) addOption(get("group"), "unknown", unknownGroup);
+const linked = new URLSearchParams(location.search).get("group");
+if (linked) {
+ const group = linked === "—" ? "unknown" : linked;
+ if (![...get("group").options].some(o => o.value === group)) addOption(get("group"), group, group === "unknown" ? unknownGroup : group);
+ get("group").value = group;
+}
+function time(value) {
+ return new Date(value).toLocaleString("en-GB", {timeZone:"Asia/Tokyo",year:"numeric",month:"short",day:"2-digit",
+  hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false}) + " JST";
+}
+const fileTimes = [...(data.file_observations || []), ...(data.run_file_observations || []),
+ ...(data.sample_set_file_observations || [])].map(row => row.checked_at).filter(Boolean);
+fileTimes.sort((a,b) => Date.parse(a) - Date.parse(b));
+const fileRange = fileTimes.length ? time(fileTimes[0]) +
+ (fileTimes[0] === fileTimes[fileTimes.length-1] ? "" : " – " + time(fileTimes[fileTimes.length-1])) : "";
+get("timestamps").textContent = "Metadata: " + time(data.data_cutoff) +
+ (fileRange ? " · File checks: " + fileRange : "") +
+ " · Page: " + time(data.generated_at);
+const issueLabels = {
+ corrected_batch_id:"Sample-set ID corrected from checked metadata", repeated_group_code:"Repeated group code",
+ overview_sample_set_missing_detail:"Set listed in the run overview only",
+ detail_sample_set_missing_overview:"Set listed in the sample-set details only",
+ sampling_group_from_matched_record:"Site group verified in the sampling records"
+};
+get("issue-count").textContent = "(" + data.issues.length + ")";
+for (const issue of data.issues) get("issues").append(element("li", issue.run_id+" / "+issue.sample_set+": "+
+ (issueLabels[issue.kind] || issue.kind.replaceAll("_"," "))));
+const sort = {field:"run_id", descending:true};
+const headers = new Map();
+const heading = document.createElement("tr");
+for (const [field,label,meaning] of fields) {
+ const th = document.createElement("th");
+ th.scope = "col";
+ th.title = meaning;
+ const button = element("button",label);
+ button.type = "button";
+ button.classList.add("sort-heading");
+ th.setAttribute("aria-label",label);
+ const arrow = element("span","");
+ arrow.classList.add("sort-indicator");
+ arrow.setAttribute("aria-hidden","true");
+ button.append(arrow);
+ button.addEventListener("click", () => {
+  sort.descending = sort.field === field && !sort.descending;
+  sort.field = field;
+  render();
+ });
+ th.append(button);
+ heading.append(th);
+ headers.set(field,{th,arrow});
+}
+get("table-head").append(heading);
+function csvCell(value) {
+ const text = String(value ?? "");
+ const safe = typeof value === "string" && /^[=+@\-\t\r]/.test(text) ? "'" + text : text;
+ return '"' + safe.replaceAll('"','""') + '"';
+}
+let displayed = [];
+function render() {
+ const run = get("run").value, group = get("group").value, query = get("search").value.trim().toLowerCase();
+ const matched = rows.filter(row => {
+  if (run && row.run_id !== run) return false;
+  if (group === "sets" && row.group !== wholeSet) return false;
+  if (group === "unknown" && row.group !== unknownGroup) return false;
+  if (group && group !== "sets" && group !== "unknown" && !row.codes?.includes(group)) return false;
+  return !query || fields.some(([f]) => format(f,row[f]).toLowerCase().includes(query));
+ });
+ matched.sort((a,b) => {
+  const left = a[sort.field], right = b[sort.field];
+  if (left == null || right == null) return Number(left == null) - Number(right == null);
+  const result = numeric.has(sort.field) ? left-right : compare(left,right);
+  return sort.descending ? -result : result;
+ });
+ for (const [field,{th,arrow}] of headers) {
+  if (sort.field === field) th.setAttribute("aria-sort",sort.descending ? "descending" : "ascending");
+  else th.removeAttribute("aria-sort");
+  arrow.textContent = sort.field === field ? (sort.descending ? "▼" : "▲") : "↕";
+ }
+ get("table-body").replaceChildren(...matched.map(row => {
+  const tr = document.createElement("tr");
+  for (const [field] of fields) {
+   const td = element("td",format(field,row[field]));
+   if (field === "listed" && row.partial) {
+    const note = element("small"," (partial)");
+    note.title = "The site breakdown covers only part of the set.";
+    td.append(note);
+   }
+   if (numeric.has(field)) td.classList.add("numeric");
+   if (row[field] == null) td.classList.add("unknown");
+   tr.append(td);
+  }
+  return tr;
+ }));
+ get("row-count").textContent = matched.length + " of " + rows.length + " rows";
+ get("empty").hidden = matched.length > 0;
+ displayed = matched;
+}
+let downloadUrl = null;
+get("download").addEventListener("click", () => {
+ const lines = [fields.map(([,label]) => label),...displayed.map(row => fields.map(([f]) => row[f]))];
+ const csv = lines.map(line => line.map(csvCell).join(",")).join("\r\n") + "\r\n";
+ if (downloadUrl) URL.revokeObjectURL(downloadUrl);
+ downloadUrl = URL.createObjectURL(new Blob(["\uFEFF",csv],{type:"text/csv;charset=utf-8"}));
+ const link = document.createElement("a");
+ link.href = downloadUrl;
+ link.download = "sample-progress.csv";
+ link.click();
+});
+get("group").addEventListener("input", () => {
+ const url = new URL(location.href);
+ const group = get("group").value;
+ if (group) url.searchParams.set("group",group);
+ else url.searchParams.delete("group");
+ history.replaceState(null,"",url);
+ render();
+});
+for (const id of ["run","search"]) get(id).addEventListener("input",render);
 render();

@@ -6,7 +6,7 @@
 2026-run-06,DK26908,,,1,5,3,listed_deliveries_matched,whole_set_missing,5,0,1,2,unverified,unverified,5,3,5,3,5,5,2,1
 2026-run-03,DK26903,,sampling_group_from_matched_record,1,141,75,listed_deliveries_matched,whole_set_complete,141,0,75,0,unverified,unverified,141,75,141,75,141,141,75,75
 2026-run-03,DK26904,,,1,26,8,listed_deliveries_matched,whole_set_complete,26,0,8,0,unverified,unverified,26,8,26,8,26,26,8,8
-2026-run-02,DK23088-559,,,1,1,0,listed_deliveries_matched,unverified,,,,,unverified,unverified,1,0,1,0,1,1,0,0
+2026-run-02,DK23088-559,,,1,1,0,listed_deliveries_matched,whole_set_complete,1,0,0,0,unverified,unverified,1,0,1,0,1,1,0,0
 2026-run-01,DK25927,,,1,54,23,listed_deliveries_matched,whole_set_complete,54,0,23,0,unverified,unverified,54,23,54,23,54,54,23,23
 2026-run-01,DK25932,,,1,5,5,listed_deliveries_matched,whole_set_missing,5,0,3,2,unverified,unverified,5,5,5,5,5,5,4,3
 2026-run-01,DK26901,,,1,36,15,listed_deliveries_matched,whole_set_missing,36,0,12,3,unverified,unverified,36,15,36,15,36,36,14,12

@@ -10,7 +10,8 @@ const fields = [
  ["filt", "S.filt", "Sample libraries with a nonempty filtered file"],
  ["controlListed", "C.listed", "Control libraries matched between the sample information and sequencing index"],
  ["controlDmx", "C.dmx", "Control libraries with both demultiplexed files present and nonempty"],
- ["controlFilt", "C.filt", "Control libraries with a nonempty filtered file"]
+ ["controlFilt", "C.filt", "Control libraries with a nonempty filtered file"],
+ ["claidentDate", "Claident", "Claident completion date for this run, Kazusa ID and marker (JST)"]
 ];
 const controlFields = new Set(["controlListed", "controlDmx", "controlFilt"]);
 const numeric = new Set(["listed", "dmx", "filt", ...controlFields]);
@@ -31,6 +32,7 @@ function addOption(select, value, label) {
 function format(row, field) {
  if (row.deliveryLocality && controlFields.has(field)) return "—";
  const value = row[field];
+ if (field === "claidentDate") return value ?? "";
  if (value == null) return numeric.has(field) ? "?" : "—";
  return String(value);
 }
@@ -117,6 +119,9 @@ function makeRows() {
  return [...summaries.values(), ...sites.values(), ...receipts];
 }
 const rows = makeRows();
+const completionDates = new Map((data.claident_completion_dates || []).map(item =>
+ [key(item.run_id, item.sample_set, item.marker), item.date]));
+for (const row of rows) row.claidentDate = completionDates.get(key(row.run_id, row.sample_set, row.marker));
 const collator = new Intl.Collator("en", {numeric:true, sensitivity:"base"});
 const compare = (a,b) => collator.compare(a,b);
 rows.sort((a,b) => compare(b.run_id,a.run_id) || compare(a.sample_set || "",b.sample_set || "") ||

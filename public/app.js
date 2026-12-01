@@ -5,7 +5,7 @@ const fields = [
  ["sample_set", "Set", "Sample set in this run"],
  ["group", "Site group", "All sites is the set summary. A site group is part of that summary."],
  ["marker", "Marker", "Assay marker"],
- ["listed", "Listed", "Ordinary sample libraries matched to sampling records in the available site breakdown"],
+ ["listed", "Listed", "All sites: ordinary libraries matched between the sample information and sequencing index. Site group: ordinary libraries assigned to that group."],
  ["dmx", "S.dmx", "Sample libraries with both demultiplexed files present and nonempty"],
  ["filt", "S.filt", "Sample libraries with a nonempty filtered file"]
 ];
@@ -62,21 +62,12 @@ function makeRows() {
   addSet(set.run_id, set.sample_set);
   if (set.marker) summary(set.run_id, set.sample_set, set.marker);
  }
- const rosters = new Map();
- for (const delivery of data.deliveries) {
-  const row = summary(delivery.run_id, delivery.sample_set, delivery.marker);
-  const id = key(row.run_id, row.sample_set, row.marker);
-  const roster = rosters.get(id) || {declared:0, allEmpty:true, siteRecords:false, indexed:null};
-  roster.allEmpty &&= delivery.delivered_samples === 0;
-  roster.declared = addCount(roster.declared, delivery.delivered_samples);
-  rosters.set(id, roster);
+ for (const delivery of data.deliveries) summary(delivery.run_id, delivery.sample_set, delivery.marker);
+ for (const roster of data.paired_sample_rosters || []) {
+  summary(roster.run_id, roster.sample_set, roster.marker).listed = roster.listed_samples;
  }
  for (const obs of data.sample_set_file_observations || []) {
   const row = summary(obs.run_id, obs.sample_set, obs.marker);
-  const id = key(row.run_id, row.sample_set, row.marker);
-  const roster = rosters.get(id) || {declared:null, allEmpty:false, siteRecords:false, indexed:null};
-  roster.indexed = obs.indexed_samples;
-  rosters.set(id, roster);
   row.dmx = obs.files_demux_samples;
   row.filt = obs.files_filtered_samples;
  }
@@ -88,24 +79,13 @@ function makeRows() {
   const id = key(run, set, marker, group);
   if (!sites.has(id)) sites.set(id, {run_id:run, sample_set:set, group, codes, marker, listed:0, dmx:0, filt:0});
   const row = sites.get(id);
-  const total = summary(run, set, marker);
-  const totalId = key(run, set, marker);
-  const roster = rosters.get(totalId) || {declared:null, allEmpty:false, siteRecords:false, indexed:null};
-  total.listed = addCount(roster.siteRecords ? total.listed : 0, site.delivered_samples);
-  roster.siteRecords = true;
-  rosters.set(totalId, roster);
+  summary(run, set, marker);
   row.listed = addCount(row.listed, site.delivered_samples);
   const files = fileByDelivery.get(key(run, set, site.delivery_id, marker))?.get(index + 1);
   for (const [field, stage] of [["dmx","demux"],["filt","filtered"]]) {
    row[field] = addCount(row[field], files?.[stage]);
   }
  });
- for (const [id,roster] of rosters) {
-  const row = summaries.get(id);
-  if (!roster.siteRecords && roster.allEmpty && !(roster.indexed > 0)) row.listed = 0;
-  const coverage = [roster.declared, roster.indexed, row.dmx, row.filt].filter(validCount);
-  row.partial = validCount(row.listed) && coverage.some(n => n > row.listed);
- }
  for (const {run, set, markers} of sets.values()) {
   if (!markers.size) summary(run, set, null);
  }
@@ -208,11 +188,6 @@ function render() {
   const tr = document.createElement("tr");
   for (const [field] of fields) {
    const td = element("td",format(field,row[field]));
-   if (field === "listed" && row.partial) {
-    const note = element("small"," (partial)");
-    note.title = "The site breakdown covers only part of the set.";
-    td.append(note);
-   }
    if (numeric.has(field)) td.classList.add("numeric");
    if (row[field] == null) td.classList.add("unknown");
    tr.append(td);

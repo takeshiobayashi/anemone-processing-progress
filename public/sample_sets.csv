@@ -47,5 +47,5 @@
 2025-run-02,DK24914,,sampling_group_from_matched_record,1,2,1,listed_deliveries_matched,whole_set_missing,2,0,0,1,unverified,unverified,2,2,1,2,2,0,0
 2025-run-02,DK24922,,,1,162,79,listed_deliveries_matched,whole_set_missing,162,0,66,13,unverified,unverified,162,162,79,162,162,77,69
 2025-run-02,DK24921,,,1,6,7,listed_deliveries_matched,whole_set_missing,6,0,4,3,unverified,unverified,6,6,7,6,6,6,5
-2025-run-01,DK24914,AKS / AKU / AMS / ASU / HUA / HUF / HYM / KUE / KUM / NML / NTK / OCF / OKI / RUI / SAD / SBC / SHR / SMD / SMU / SZW / TES / TMK / TSD / UMI / UTF / UTO,,1,433,66,listed_deliveries_matched,selected_missing,,,,,unverified,unverified,499,,,,,,
-2025-run-01,DK24919,,,0,,,unverified,unverified,,,,,unverified,unverified,1,,,,,,
+2025-run-01,DK24914,AKS / AKU / AMS / ASU / HUA / HUF / HYM / KUE / KUM / NML / NTK / OCF / OKI / RUI / SAD / SBC / SHR / SMD / SMU / SZW / TES / TMK / TSD / UMI / UTF / UTO,,1,433,66,listed_deliveries_matched,selected_missing,,,,,unverified,unverified,499,499,,499,499,,
+2025-run-01,DK24919,,,0,,,unverified,unverified,,,,,unverified,unverified,1,1,,1,1,,

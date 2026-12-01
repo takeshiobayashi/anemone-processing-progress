@@ -1,7 +1,7 @@
 {
   "schema_version": 10,
-  "data_version": "f8658d69113e0c3b",
-  "generated_at": "2026-12-01T09:41:10.430Z",
+  "data_version": "099f113e0eeeff69",
+  "generated_at": "2026-12-01T10:52:28.930Z",
   "data_cutoff": "2026-11-27T12:25:53.035Z",
   "automation_state": "offline_candidate",
   "code_version": "60ae1206a5e105e0",
@@ -343,18 +343,6 @@
         "DK25904",
         "DK25916"
       ],
-      "group_codes": [],
-      "processing_state": "unverified",
-      "processed_samples": null,
-      "missing_samples": null,
-      "processed_controls": null,
-      "missing_controls": null,
-      "db_registration": "unverified",
-      "scientific_release": "unverified"
-    },
-    {
-      "run_id": "2025-run-05",
-      "sample_sets": [],
       "group_codes": [],
       "processing_state": "unverified",
       "processed_samples": null,

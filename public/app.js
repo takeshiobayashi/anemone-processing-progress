@@ -3,9 +3,9 @@ const data = JSON.parse(document.getElementById("progress-data").textContent);
 const fields = [
  ["run_id", "Run", "Sequencing run"],
  ["sample_set", "Kazusa ID", "Sample set identifier used by the Kazusa DNA Research Institute"],
- ["group", "Site group", "All sites is the set summary. A site group is part of that summary."],
+ ["group", "Sampling group", "All sites is the set summary. A sampling group is part of that summary."],
  ["marker", "Marker", "Assay marker"],
- ["listed", "S.listed", "All sites: ordinary libraries matched between the sample information and sequencing index. Site group: ordinary libraries assigned to that group."],
+ ["listed", "S.listed", "All sites: ordinary libraries matched between the sample information and sequencing index. Sampling group: ordinary libraries assigned to that group."],
  ["dmx", "S.dmx", "Sample libraries with both demultiplexed files present and nonempty"],
  ["filt", "S.filt", "Sample libraries with a nonempty filtered file"],
  ["controlListed", "C.listed", "Control libraries matched between the sample information and sequencing index"],
@@ -167,7 +167,7 @@ const linked = new URLSearchParams(location.search).get("group");
 if (linked) {
  const group = linked === "—" ? "unknown" : linked;
  if (![...get("group").options].some(o => o.value === group)) {
-  const label = /^[A-Z]{3}$/.test(group) ? group + " (no records)" : "Group not in this edition";
+  const label = /^(?:[A-Z]{3,4}|AG-[A-Z]{3}(?:-[A-Za-z]+)*)$/.test(group) ? group + " (no records)" : "Group not in this edition";
   addOption(get("group"), group, label);
  }
  get("group").value = group;
@@ -188,7 +188,7 @@ const issueLabels = {
  corrected_batch_id:"Sample-set ID corrected from checked metadata", repeated_group_code:"Repeated group code",
  overview_sample_set_missing_detail:"Set listed in the run overview only",
  detail_sample_set_missing_overview:"Set listed in the sample-set details only",
- sampling_group_from_matched_record:"Site group verified in the sampling records"
+ sampling_group_from_matched_record:"Sampling group verified in the sampling records"
 };
 get("issue-count").textContent = "(" + data.issues.length + ")";
 for (const issue of data.issues) get("issues").append(element("li", issue.run_id+" / "+issue.sample_set+": "+

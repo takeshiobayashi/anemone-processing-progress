@@ -1,10 +1,10 @@
 {
   "schema_version": 14,
-  "data_version": "7f141d53b93dbbf4",
-  "generated_at": "2026-12-02T12:03:05.658Z",
+  "data_version": "2be0aadbc9067910",
+  "generated_at": "2026-12-03T22:44:35.462Z",
   "data_cutoff": "2026-11-27T12:25:53.035Z",
   "automation_state": "offline_candidate",
-  "code_version": "cd4c81888d8fead3",
+  "code_version": "60e6919ed8cf9a27",
   "runs": [
     {
       "run_id": "2026-run-09",
@@ -11392,7 +11392,7 @@
       "listed_controls": 0,
       "files_demux_controls": 0,
       "files_filtered_controls": 0,
-      "group": null
+      "group": "HUOG"
     },
     {
       "run_id": "2025-run-10",
@@ -11740,7 +11740,7 @@
       "listed_controls": 1,
       "files_demux_controls": 1,
       "files_filtered_controls": 1,
-      "group": "KOR"
+      "group": "AG-KOR-CNU"
     },
     {
       "run_id": "2025-run-11",
@@ -11752,7 +11752,7 @@
       "listed_controls": 1,
       "files_demux_controls": 1,
       "files_filtered_controls": 1,
-      "group": "USA"
+      "group": "AG-USA-NHS"
     },
     {
       "run_id": "2025-run-11",
@@ -11764,7 +11764,7 @@
       "listed_controls": 1,
       "files_demux_controls": 1,
       "files_filtered_controls": 1,
-      "group": "AUS"
+      "group": "AG-AUS-CSIRO-IOMRC"
     },
     {
       "run_id": "2025-run-11",
@@ -11776,7 +11776,7 @@
       "listed_controls": 1,
       "files_demux_controls": 1,
       "files_filtered_controls": 1,
-      "group": "NGA"
+      "group": "AG-NGA-NIOMR"
     },
     {
       "run_id": "2025-run-11",
@@ -11788,7 +11788,7 @@
       "listed_controls": 1,
       "files_demux_controls": 1,
       "files_filtered_controls": 1,
-      "group": "SEN"
+      "group": "AG-SEN-UCAD"
     },
     {
       "run_id": "2025-run-11",
@@ -11800,7 +11800,7 @@
       "listed_controls": 1,
       "files_demux_controls": 1,
       "files_filtered_controls": 1,
-      "group": "BGD"
+      "group": "AG-BGD-SAU"
     },
     {
       "run_id": "2025-run-11",
@@ -11812,19 +11812,31 @@
       "listed_controls": 1,
       "files_demux_controls": 1,
       "files_filtered_controls": 1,
-      "group": "NGL"
+      "group": "AG-NGL-Cl"
     },
     {
       "run_id": "2025-run-11",
       "sample_set": "DK25925",
       "marker": "MiFish",
-      "listed_samples": 16,
-      "files_demux_samples": 16,
-      "files_filtered_samples": 16,
-      "listed_controls": 3,
-      "files_demux_controls": 3,
-      "files_filtered_controls": 3,
-      "group": "THA"
+      "listed_samples": 7,
+      "files_demux_samples": 7,
+      "files_filtered_samples": 7,
+      "listed_controls": 2,
+      "files_demux_controls": 2,
+      "files_filtered_controls": 2,
+      "group": "AG-THA-CU"
+    },
+    {
+      "run_id": "2025-run-11",
+      "sample_set": "DK25925",
+      "marker": "MiFish",
+      "listed_samples": 9,
+      "files_demux_samples": 9,
+      "files_filtered_samples": 9,
+      "listed_controls": 1,
+      "files_demux_controls": 1,
+      "files_filtered_controls": 1,
+      "group": "AG-THA-KMITL"
     },
     {
       "run_id": "2025-run-12",

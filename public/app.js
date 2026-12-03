@@ -159,18 +159,23 @@ rows.sort((a,b) => compare(b.run_id,a.run_id) || compare(a.sample_set || "",b.sa
  compare(a.group || "",b.group || ""));
 const knownCodes = new Set();
 for (const row of rows) for (const code of row.codes || []) knownCodes.add(code);
+const selectorCode = code => code.startsWith("AG-") ? "AG" : code;
+const groupOptions = new Set([...knownCodes].map(selectorCode));
 for (const run of data.runs) addOption(get("run"), run.run_id, run.run_id);
 addOption(get("group"), "sets", "Set summaries");
-for (const code of [...knownCodes].sort(compare)) addOption(get("group"), code, code);
+for (const code of [...groupOptions].sort(compare)) addOption(get("group"), code, code);
 if (rows.some(r => r.group === unknownGroup)) addOption(get("group"), "unknown", unknownGroup);
 const linked = new URLSearchParams(location.search).get("group");
+// Keep shared institution links precise and show their narrower scope in Search.
+let linkedInstitution = linked && /^AG-[A-Z]{3}(?:-[A-Za-z]+)*$/.test(linked) ? linked : null;
 if (linked) {
- const group = linked === "—" ? "unknown" : linked;
+ const group = linkedInstitution ? "AG" : linked === "—" ? "unknown" : linked;
  if (![...get("group").options].some(o => o.value === group)) {
-  const label = /^(?:[A-Z]{3,4}|AG-[A-Z]{3}(?:-[A-Za-z]+)*)$/.test(group) ? group + " (no records)" : "Group not in this edition";
+  const label = group === "AG" ? "AG" : /^[A-Z]{3,4}$/.test(group) ? group + " (no records)" : "Group not in this edition";
   addOption(get("group"), group, label);
  }
  get("group").value = group;
+ if (linkedInstitution) get("search").value = linkedInstitution;
 }
 function time(value) {
  return new Date(value).toLocaleString("en-GB", {timeZone:"Asia/Tokyo",year:"numeric",month:"short",day:"2-digit",
@@ -230,7 +235,8 @@ function render() {
   if (run && row.run_id !== run) return false;
   if (group === "sets" && row.group !== wholeSet) return false;
   if (group === "unknown" && row.group !== unknownGroup) return false;
-  if (group && group !== "sets" && group !== "unknown" && !row.codes?.includes(group)) return false;
+  if (group && group !== "sets" && group !== "unknown" && !row.codes?.some(code => selectorCode(code) === group)) return false;
+  if (linkedInstitution) return row.codes?.includes(linkedInstitution);
   return !query || fields.some(([f]) => format(row,f).toLowerCase().includes(query));
  });
  matched.sort((a,b) => {
@@ -270,13 +276,25 @@ get("download").addEventListener("click", () => {
  link.download = "sample-progress.csv";
  link.click();
 });
-get("group").addEventListener("input", () => {
+function syncGroupLink() {
  const url = new URL(location.href);
  const group = get("group").value;
  if (group) url.searchParams.set("group",group);
  else url.searchParams.delete("group");
  history.replaceState(null,"",url);
+}
+get("group").addEventListener("input", () => {
+ if (linkedInstitution) get("search").value = "";
+ linkedInstitution = null;
+ syncGroupLink();
  render();
 });
-for (const id of ["run","search"]) get(id).addEventListener("input",render);
+get("search").addEventListener("input", () => {
+ if (linkedInstitution) {
+  linkedInstitution = null;
+  syncGroupLink();
+ }
+ render();
+});
+get("run").addEventListener("input",render);
 render();

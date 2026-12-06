@@ -1,11 +1,25 @@
 {
   "schema_version": 14,
-  "data_version": "eae627ebfa4149bc",
-  "generated_at": "2026-12-03T23:33:58.688Z",
-  "data_cutoff": "2026-11-27T12:25:53.035Z",
+  "data_version": "4bdad50574a7a8c2",
+  "generated_at": "2026-12-06T23:15:43.769Z",
+  "data_cutoff": "2026-12-06T23:15:43.769Z",
   "automation_state": "offline_candidate",
   "code_version": "628a5e49be81e220",
   "runs": [
+    {
+      "run_id": "2026-run-13",
+      "sample_sets": [
+        "DK26916"
+      ],
+      "group_codes": [],
+      "processing_state": "unverified",
+      "processed_samples": null,
+      "missing_samples": null,
+      "processed_controls": null,
+      "missing_controls": null,
+      "db_registration": "unverified",
+      "scientific_release": "unverified"
+    },
     {
       "run_id": "2026-run-09",
       "sample_sets": [
@@ -472,6 +486,23 @@
     }
   ],
   "sample_sets": [
+    {
+      "run_id": "2026-run-13",
+      "sample_set": "DK26916",
+      "group_codes": [],
+      "flags": [],
+      "matched_deliveries": 0,
+      "delivered_samples": null,
+      "delivered_controls": null,
+      "metadata_match": "unverified",
+      "processing_state": "unverified",
+      "processed_samples": null,
+      "missing_samples": null,
+      "processed_controls": null,
+      "missing_controls": null,
+      "db_registration": "unverified",
+      "scientific_release": "unverified"
+    },
     {
       "run_id": "2026-run-09",
       "sample_set": "DK26907",
@@ -9951,6 +9982,13 @@
       "marker": "MiFish",
       "listed_samples": 29,
       "listed_controls": 12
+    },
+    {
+      "run_id": "2026-run-13",
+      "sample_set": "DK26916",
+      "marker": "MiFish",
+      "listed_samples": 14,
+      "listed_controls": 8
     }
   ],
   "site_groups": [
@@ -13037,6 +13075,18 @@
       "files_demux_controls": 1,
       "files_filtered_controls": 1,
       "group": "HUF"
+    },
+    {
+      "run_id": "2026-run-13",
+      "sample_set": "DK26916",
+      "marker": "MiFish",
+      "listed_samples": 14,
+      "files_demux_samples": null,
+      "files_filtered_samples": null,
+      "listed_controls": 3,
+      "files_demux_controls": null,
+      "files_filtered_controls": null,
+      "group": null
     }
   ],
   "claident_completion_dates": [

@@ -1,4 +1,5 @@
 ﻿run_id,sample_set,group_codes,flags,matched_deliveries,delivered_samples,delivered_controls,metadata_match,processing_state,processed_samples,missing_samples,processed_controls,missing_controls,db_registration,scientific_release,listed_samples,listed_controls,indexed_samples,indexed_controls,files_demux_samples,files_filtered_samples,files_demux_controls,files_filtered_controls
+2026-run-13,DK26916,,,0,,,unverified,unverified,,,,,unverified,unverified,14,8,,,,,,
 2026-run-09,DK26907,,,0,,,unverified,unverified,,,,,unverified,unverified,156,53,156,53,156,156,45,38
 2026-run-09,DK26909,,,0,,,unverified,unverified,,,,,unverified,unverified,29,12,29,12,29,29,12,12
 2026-run-08,DK26906,,,0,,,unverified,unverified,,,,,unverified,unverified,97,41,97,41,97,97,41,41

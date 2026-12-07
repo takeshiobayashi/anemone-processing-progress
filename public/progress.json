@@ -1,8 +1,8 @@
 {
   "schema_version": 14,
-  "data_version": "4bdad50574a7a8c2",
-  "generated_at": "2026-12-06T23:15:43.769Z",
-  "data_cutoff": "2026-12-06T23:15:43.769Z",
+  "data_version": "3df56556c53c5f72",
+  "generated_at": "2026-12-07T08:12:29.559Z",
+  "data_cutoff": "2026-12-07T08:12:29.559Z",
   "automation_state": "offline_candidate",
   "code_version": "628a5e49be81e220",
   "runs": [
@@ -9630,6 +9630,18 @@
       "indexed_controls": 16,
       "files_demux_controls": 16,
       "files_filtered_controls": 16
+    },
+    {
+      "run_id": "2026-run-13",
+      "sample_set": "DK26916",
+      "marker": "MiFish",
+      "checked_at": "2026-12-07T08:12:29.559Z",
+      "indexed_samples": 14,
+      "files_demux_samples": 14,
+      "files_filtered_samples": 14,
+      "indexed_controls": 8,
+      "files_demux_controls": 7,
+      "files_filtered_controls": 5
     }
   ],
   "paired_sample_rosters": [
@@ -13081,11 +13093,11 @@
       "sample_set": "DK26916",
       "marker": "MiFish",
       "listed_samples": 14,
-      "files_demux_samples": null,
-      "files_filtered_samples": null,
+      "files_demux_samples": 14,
+      "files_filtered_samples": 14,
       "listed_controls": 3,
-      "files_demux_controls": null,
-      "files_filtered_controls": null,
+      "files_demux_controls": 3,
+      "files_filtered_controls": 3,
       "group": null
     }
   ],
@@ -13443,6 +13455,12 @@
       "sample_set": "DK25907",
       "marker": "MiFish",
       "date": "2026-07-09"
+    },
+    {
+      "run_id": "2026-run-13",
+      "sample_set": "DK26916",
+      "marker": "MiFish",
+      "date": "2026-12-07"
     }
   ],
   "marker_results": [
